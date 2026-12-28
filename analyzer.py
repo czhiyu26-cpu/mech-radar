@@ -462,8 +462,8 @@ def compute_match_detail(
         score += 14
         reasons.append({"kind": "pos", "text": f"目标区域：{region}"})
     else:
-        score -= 10
-        reasons.append({"kind": "warn", "text": f"非重点目标区域（{region}）"})
+        score -= 4
+        reasons.append({"kind": "warn", "text": f"非重点目标区域（{region}），保留但优先级靠后"})
 
     # 2. Workshop scheduling / IE / smart manufacturing synergy
     sched_hits = [k for k in SCHEDULING_KEYWORDS if has_keyword(text, k)]
@@ -507,8 +507,8 @@ def compute_match_detail(
         score += 3
         reasons.append({"kind": "neutral", "text": f"薪资面议（{company_type}建议结合硕士谈薪）"})
     else:
-        score -= 15
-        reasons.append({"kind": "warn", "text": f"标明月薪下限低于 10K（{salary_min_k:g}K）"})
+        score -= 6
+        reasons.append({"kind": "warn", "text": f"标明月薪下限低于 10K（{salary_min_k:g}K），保留但优先级靠后"})
 
     # 5. WLB fit
     if wlb_status == "confirmed_double":
@@ -516,8 +516,8 @@ def compute_match_detail(
         tags.append("明确双休")
         reasons.append({"kind": "pos", "text": "JD 明确注明双休 / 做五休二"})
     elif wlb_status == "risk":
-        score -= 18
-        reasons.append({"kind": "warn", "text": "JD 出现单休 / 倒班 / 高强度等风险词"})
+        score -= 6
+        reasons.append({"kind": "warn", "text": "JD 出现单休 / 大小周 / 倒班等，保留但优先级低于双休"})
     else:
         reasons.append({"kind": "neutral", "text": "休制未明写，可点击“查双休评价”核实"})
 

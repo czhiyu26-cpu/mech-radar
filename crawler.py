@@ -68,8 +68,8 @@ IGUOPIN_DISTRICTS = [
     ("江苏", ["000000.320000"]),
 ]
 
-IGUOPIN_KEYWORDS_FAST = ["工艺", "结构", "智能制造", "工业工程", "机械"]
-IGUOPIN_KEYWORDS_FULL = ["工艺", "结构", "智能制造", "工业工程", "机械", "排程", "生产计划", "制造工程", "MES"]
+IGUOPIN_KEYWORDS_FAST = ["工艺", "结构", "智能制造", "工业工程", "机械", "设备", "自动化", "质量", "模具", "生产计划", "制造工程", "排程", "MES"]
+IGUOPIN_KEYWORDS_FULL = ["工艺", "结构", "智能制造", "工业工程", "机械", "排程", "生产计划", "制造工程", "MES", "设备", "自动化", "质量", "模具", "测试工程师", "项目工程师", "机器人", "机电"]
 
 
 def crawl_iguopin(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
@@ -297,7 +297,7 @@ BEISEN_TARGETS = [
     },
 ]
 
-BEISEN_KEYWORDS = ["工艺", "结构", "工业工程", "智能制造", "机械"]
+BEISEN_KEYWORDS = ["工艺", "结构", "工业工程", "智能制造", "机械", "设备", "自动化", "质量", "生产计划"]
 
 
 def crawl_beisen(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:

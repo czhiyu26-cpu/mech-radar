@@ -177,7 +177,7 @@
             </select>
             <select id="salary" aria-label="月薪要求">
               <option value="">不限薪资</option>
-              <option value="target" selected>10K 起或面议</option>
+              <option value="target">10K 起或面议（理想优先）</option>
               <option value="10">10K 起</option>
               <option value="12">12K 起</option>
               <option value="15">15K 起</option>
@@ -197,7 +197,7 @@
           <div class="toggle-cluster">
             <label class="toggle-pill"><input id="only_campus" type="checkbox" /><span>只看校招</span></label>
             <label class="toggle-pill"><input id="only_double" type="checkbox" /><span>明确双休</span></label>
-            <label class="toggle-pill"><input id="hide_risk" type="checkbox" checked /><span>隐藏风险岗</span></label>
+            <label class="toggle-pill"><input id="hide_risk" type="checkbox" /><span>隐藏风险岗</span></label>
             <label class="toggle-pill" title="隐藏仅有招聘首页、无法核实具体职位详情的旧记录"><input id="direct" type="checkbox" checked /><span>隐藏待核实</span></label>
             <label class="toggle-pill"><input id="active" type="checkbox" checked /><span>隐藏已截止</span></label>
           </div>
@@ -235,6 +235,16 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="legend-row" aria-label="颜色图例">
+        <span class="lg"><span class="sw" style="background:#10B981"></span>● 明确双休</span>
+        <span class="lg"><span class="sw" style="background:#F97316"></span>▲ 单休/大小周</span>
+        <span class="lg"><span class="sw" style="background:#8B5CF6"></span>◆ 倒班/夜班</span>
+        <span class="lg"><span class="sw" style="background:#F59E0B"></span>? 休制未明</span>
+        <span class="lg"><span class="sw" style="background:#EF4444"></span>■ 其他风险/要求博士</span>
+        <span class="lg">薪资：<b style="color:#1D4ED8">≥10K</b> / <b style="color:#B45309">&lt;10K</b> / 面议灰色</span>
+        <span class="lg">企业：央国企红 · 外企靛蓝 · 私企灰</span>
       </div>
 
       <!-- Main Job Stage (switches seamlessly between 2-col Grid and Master-Detail Split) -->

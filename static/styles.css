@@ -1125,9 +1125,30 @@ i svg {
 .badge-mnc      { background: var(--mnc-bg); color: var(--mnc-ink); }
 .badge-priv     { background: var(--priv-bg); color: var(--priv-ink); }
 
-.badge-wlb-confirmed { background: var(--green-bg); color: var(--green-ink); }
+.badge-wlb-confirmed { background: var(--green-bg); color: var(--green-ink); font-weight: 600; }
 .badge-wlb-unknown   { background: var(--amber-bg); color: var(--amber-ink); }
+.badge-wlb-single    { background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; font-weight: 600; }
+.badge-wlb-shift     { background: #F5F3FF; color: #6D28D9; border: 1px solid #C4B5FD; font-weight: 600; }
 .badge-wlb-risk      { background: var(--red-bg); color: var(--red-ink); font-weight: 600; }
+.badge-edu-master    { background: #ECFEFF; color: #0E7490; border: 1px solid #A5F3FC; }
+.badge-edu-phd       { background: var(--red-bg); color: var(--red-ink); border: 1px solid var(--red-border); font-weight: 600; }
+
+/* 卡片左侧色条 = 休制：绿双休 / 黄未明 / 橙单休 / 紫倒班 / 红其他风险 */
+.job-card { border-left: 4px solid var(--border); }
+.job-card.wlb-double  { border-left-color: #10B981; }
+.job-card.wlb-unknown { border-left-color: #F59E0B; }
+.job-card.wlb-single  { border-left-color: #F97316; }
+.job-card.wlb-shift   { border-left-color: #8B5CF6; }
+.job-card.wlb-risk    { border-left-color: #EF4444; }
+
+/* 薪资颜色：≥10K 蓝 / <10K 灰橙 / 面议深灰 */
+.salary-text.sal-ok  { color: var(--accent); }
+.salary-text.sal-low { color: #B45309; }
+
+/* 图例 */
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px; color: var(--ink-muted); padding: 2px 2px 10px; }
+.legend-row .lg { display: inline-flex; align-items: center; gap: 5px; }
+.legend-row .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
 .badge-tag {
   background: var(--accent-soft);

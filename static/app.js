@@ -32,10 +32,38 @@ const STATUS_LABELS = {
 };
 
 const WLB_LABELS = {
-  confirmed_double: { text: "明确双休", cls: "badge-wlb-confirmed" },
-  unknown: { text: "休制未明·待核实", cls: "badge-wlb-unknown" },
-  risk: { text: "单休/倒班预警", cls: "badge-wlb-risk" },
+  confirmed_double: { text: "● 明确双休", cls: "badge-wlb-confirmed", key: "double" },
+  unknown: { text: "? 休制未明·待核实", cls: "badge-wlb-unknown", key: "unknown" },
+  risk: { text: "■ 工作安排预警", cls: "badge-wlb-risk", key: "risk" },
 };
+
+// 休制细分：颜色 + 形状双编码，扫一眼可分。单休类=橙▲，倒班类=紫◆，其他风险=红■。
+function wlbBadge(j) {
+  if (j.wlb_status !== "risk") return WLB_LABELS[j.wlb_status] || WLB_LABELS.unknown;
+  const hay = `${(j.risk_tags || []).join(" ")} ${j.description || ""}`;
+  if (/单休|大小周|单双休|月休/.test(hay)) {
+    const tag = (j.risk_tags || []).find((x) => /单休|大小周|单双休|月休/.test(x));
+    return { text: `▲ ${tag || "单休/大小周"}`, cls: "badge-wlb-single", key: "single" };
+  }
+  if (/倒班|夜班|白夜班|两班倒|三班倒/.test(hay)) {
+    return { text: "◆ 倒班/夜班", cls: "badge-wlb-shift", key: "shift" };
+  }
+  return WLB_LABELS.risk;
+}
+
+function salaryClass(j) {
+  if (j.salary_min_k < 0) return "negotiable";
+  if (j.salary_min_k >= 10) return "sal-ok";
+  if (j.salary_min_k > 0) return "sal-low";
+  return "negotiable";
+}
+
+function educationBadgeClass(edu) {
+  if (!edu) return "badge-neutral";
+  if (edu.startsWith("博士")) return "badge-edu-phd";
+  if (edu.startsWith("硕士")) return "badge-edu-master";
+  return "badge-neutral";
+}
 
 const TRACK_SHORT = {
   "工艺工程师": "工艺",
@@ -634,7 +662,7 @@ function applyLayoutMode() {
 }
 
 function renderCard(j) {
-  const wlb = WLB_LABELS[j.wlb_status] || WLB_LABELS.unknown;
+  const wlb = wlbBadge(j);
   const sal = formatSalaryPair(j);
   const dateInfo = formatDateText(j);
   const isPriority = j.match_score >= 82 && !j.directory_only;
@@ -654,7 +682,7 @@ function renderCard(j) {
   ).join("");
 
   return `
-    <article class="job-card ${isPriority ? "is-priority" : ""} ${isSelected ? "selected" : ""}" data-id="${esc(j.id)}">
+    <article class="job-card wlb-${wlb.key} ${isPriority ? "is-priority" : ""} ${isSelected ? "selected" : ""}" data-id="${esc(j.id)}">
       <div class="card-row-1">
         <div class="card-head-left">
           <span class="card-title" title="${esc(j.title)}">${esc(cleanTitle(j))}</span>
@@ -666,7 +694,7 @@ function renderCard(j) {
             ${recruitShort !== "未注明" ? `<span class="badge badge-recruit">${esc(recruitShort)}</span>` : ""}
           </div>
           <div class="salary-block">
-            <span class="salary-text ${sal.isNeg ? "negotiable" : ""} num">${esc(sal.main)}</span>
+            <span class="salary-text ${salaryClass(j)} num">${esc(sal.main)}</span>
             <span class="salary-sub num">${esc(sal.sub)}</span>
           </div>
         </div>
@@ -677,7 +705,7 @@ function renderCard(j) {
         <span class="badge ${companyBadgeClass(j.company_type)}">${esc(companyLabel)}</span>
         <span class="city-label">${esc(formatLocSummary(j))}</span>
         <span class="badge ${wlb.cls}">${j.directory_only ? "旧链接待核实" : wlb.text}</span>
-        ${j.education && j.education !== "未注明" ? `<span class="badge badge-neutral">${esc(j.education)}</span>` : ""}
+        ${j.education && j.education !== "未注明" ? `<span class="badge ${educationBadgeClass(j.education)}">${esc(j.education)}</span>` : ""}
       </div>
 
       <div class="card-row-3">
@@ -710,7 +738,7 @@ function renderJobs() {
 
 function buildDetailMarkup(j, isDrawer) {
   const sal = formatSalaryPair(j);
-  const wlb = WLB_LABELS[j.wlb_status] || WLB_LABELS.unknown;
+  const wlb = wlbBadge(j);
   const dl = deadlineInfo(j);
   const exp = extractExperience(j) || "经验不限/未注明";
   const href = /^https?:\/\//i.test(j.apply_url) ? j.apply_url : "";
@@ -1089,9 +1117,8 @@ function search(text, delay = 0) {
 function clearAll() {
   for (const k of SELECT_IDS) $(k).value = "";
   $("region").value = "target";
-  $("salary").value = "target";
+  $("salary").value = "";
   for (const k of TOGGLE_IDS) $(k).checked = false;
-  $("hide_risk").checked = true;
   $("direct").checked = true;
   $("active").checked = true;
   state.track = "";
