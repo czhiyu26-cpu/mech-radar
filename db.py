@@ -254,7 +254,7 @@ def _row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
     info = dict(SOURCE_INFO.get(d["apply_url"], {})) if d["source"] in ("iguopin","beisen") else {}
     info.update(json.loads(d.pop("source_details", "{}")))
     d.update(info)
-    if d["source"] == "beisen" and "/zpdetail/" in d["apply_url"]:
+    if d["source"] == "beisen" and "/zpdetail/" in d["apply_url"] and d["company"] in ("汇川技术", "迈瑞医疗"):
         d["directory_only"] = True
         d["apply_url"] = ("https://recruit.inovance.com/#/social/jobs" if d["company"] == "汇川技术"
                           else "https://mindray.zhiye.com/")
