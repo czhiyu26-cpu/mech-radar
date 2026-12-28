@@ -79,7 +79,7 @@ def _seed_db_from_snapshot_if_needed() -> None:
             "locations": analyzer.clean_locations(j.get("locations") or []) or [rec["city"]],
             "experience": j.get("experience") or "",
         }
-        if j.get("directory_only"):
+        if j.get("directory_only") and j.get("company") in ("汇川技术", "迈瑞医疗"):
             details["directory_only"] = True
         rec["source_details"] = details
         rebuilt.append(rec)

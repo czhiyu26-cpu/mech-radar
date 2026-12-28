@@ -259,6 +259,8 @@ def _row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
         d["apply_url"] = ("https://recruit.inovance.com/#/social/jobs" if d["company"] == "汇川技术"
                           else "https://mindray.zhiye.com/")
         d.update(published_at="", recruit_type="未注明", city="未注明", region="其他")
+    if d.get("directory_only") and d["company"] not in ("汇川技术", "迈瑞医疗"):
+        d.pop("directory_only", None)
     raw_locs = info.get("locations") or [d["city"]]
     # 存量脏数据在此清洗：省份名/英文碎片不进 locations，城市只留真实中文城市
     cleaned = analyzer.clean_locations([d["city"]] + list(raw_locs))
