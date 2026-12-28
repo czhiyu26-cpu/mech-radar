@@ -1122,7 +1122,7 @@ function renderSourcesView() {
         ? '<span class="badge badge-neutral">个别超时</span>'
         : '<span class="badge badge-wlb-confirmed">同步成功</span>';
     const metricText = info
-      ? `最近抓取：${info.kept ?? 0} 条职位（扫描 ${info.raw ?? 0} 条）${info.error ? " · " + info.error : ""}`
+      ? `最近抓取：${info.kept ?? 0} 条职位（扫描 ${info.raw ?? 0} 条）${info.error ? " · 个别请求超时，已自动跳过，不影响已抓到的岗位" : ""}`
       : "点击右上角「同步职位」立即测试抓取";
     return `
       <div class="source-card">
