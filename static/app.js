@@ -800,7 +800,7 @@ function renderCard(j) {
         <span class="company-name">${esc(j.company)}</span>
         <span class="badge ${companyBadgeClass(j.company_type)}">${esc(companyLabel)}</span>
         <span class="city-label">${esc(formatLocSummary(j))}</span>
-        ${wlb.key === "unknown" || j.directory_only ? `<span class="plain-note">${j.directory_only ? "旧链接待核实" : wlb.text}</span>` : `<span class="badge ${wlb.cls}">${wlb.text}</span>`}
+        ${j.directory_only ? `<span class="plain-note">旧链接待核实</span>` : wlb.key === "unknown" ? "" : `<span class="badge ${wlb.cls}">${wlb.text}</span>`}
         ${educationNote(j.education) ? `<span class="plain-note">${esc(educationNote(j.education))}</span>` : ""}
       </div>
 
@@ -869,7 +869,7 @@ function buildDetailMarkup(j, isDrawer) {
         <div>
           <div class="detail-badges">
             <span class="badge ${companyBadgeClass(j.company_type)}">${esc(j.company_type)}</span>
-            ${wlb.key === "unknown" ? `<span class="plain-note">${wlb.text}</span>` : `<span class="badge ${wlb.cls}">${wlb.text}</span>`}
+            ${wlb.key === "unknown" ? "" : `<span class="badge ${wlb.cls}">${wlb.text}</span>`}
             <span class="badge badge-tag num">${j.match_score}% 契合</span>
             <span class="badge badge-neutral">${esc(j.role_track)}</span>
           </div>
