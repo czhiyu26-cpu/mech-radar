@@ -33,7 +33,7 @@ const STATUS_LABELS = {
 
 const WLB_LABELS = {
   confirmed_double: { text: "● 明确双休", cls: "badge-wlb-confirmed", key: "double" },
-  unknown: { text: "休制：JD未提及", cls: "plain-note", key: "unknown" },
+  unknown: { text: "未提及", cls: "plain-note", key: "unknown" },
   risk: { text: "■ 工作安排预警", cls: "badge-wlb-risk", key: "risk" },
 };
 

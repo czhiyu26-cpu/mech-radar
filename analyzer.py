@@ -579,7 +579,7 @@ def compute_match_detail(
         score -= 6
         reasons.append({"kind": "warn", "text": "JD 出现单休 / 大小周 / 倒班等，保留但优先级低于双休"})
     else:
-        reasons.append({"kind": "neutral", "text": "休制：JD未提及"})
+        reasons.append({"kind": "neutral", "text": "未提及"})
 
     # 6. Master's degree preference
     edu_text = f"{education} {text}".lower()
