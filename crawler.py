@@ -5,7 +5,7 @@ Nationwide mechanical/manufacturing coverage; the user's ideal regions
 1. 国聘网 (gp-api.iguopin.com)         — 央国企、研究院、重点制造企业 (全国各省地区码)
 2. 博世集团 (SmartRecruiters API)      — 外企德资标杆 (全国)
 3. 大陆集团 & 艾利丹尼森 (SmartRecruiters) — 外企制造业 (全国)
-4. 汇川技术 & 迈瑞医疗 (北森公开接口)    — 头部制造/医疗器械私企 (全国)
+4. 北森公开接口企业官网直招 — 汇川/迈瑞/精测电子/宏山激光/豪迈/史陶比尔/法士特/英洛华/湖北星辰/容百/东山精密 (全国，host 经公开招聘页核实)
 """
 
 from __future__ import annotations
@@ -318,6 +318,16 @@ BEISEN_TARGETS = [
         "source_label": "迈瑞医疗官网直招",
         "company_type": "私企",
     },
+    # 以下 host 均经公开招聘页核实存在且在招机械/工艺岗 (2026-12-28)
+    {"host": "jingce.zhiye.com", "company": "精测电子", "source_label": "精测电子官网直招", "company_type": "私企"},
+    {"host": "hsglaser.zhiye.com", "company": "宏山激光", "source_label": "宏山激光官网直招", "company_type": "私企"},
+    {"host": "himile.zhiye.com", "company": "豪迈科技", "source_label": "豪迈科技官网直招", "company_type": "私企"},
+    {"host": "staubli.zhiye.com", "company": "史陶比尔 (Stäubli)", "source_label": "史陶比尔官网直招", "company_type": "外企"},
+    {"host": "fast.zhiye.com", "company": "法士特", "source_label": "法士特官网直招", "company_type": "央国企"},
+    {"host": "innuovo.zhiye.com", "company": "英洛华", "source_label": "英洛华官网直招", "company_type": "私企"},
+    {"host": "hsingchen.zhiye.com", "company": "湖北星辰", "source_label": "湖北星辰官网直招", "company_type": "私企"},
+    {"host": "ronbay.zhiye.com", "company": "容百科技", "source_label": "容百科技官网直招", "company_type": "私企"},
+    {"host": "dsbj.zhiye.com", "company": "东山精密", "source_label": "东山精密官网直招", "company_type": "私企"},
 ]
 
 BEISEN_KEYWORDS = ["工艺", "结构", "工业工程", "智能制造", "机械", "设备", "自动化", "质量", "生产计划"]
@@ -422,7 +432,7 @@ def run_all_crawlers(
     t0 = time.time()
 
     if progress_cb:
-        progress_cb("正在并行抓取全国岗位：国聘网（央国企）· 博世/大陆（外企）· 汇川/迈瑞（私企龙头）...")
+        progress_cb("正在并行抓取全国岗位：国聘网（央国企）· 博世/大陆/艾利丹尼森（外企）· 北森企业官网直招（汇川/迈瑞/精测/宏山/豪迈/史陶比尔/法士特等）...")
 
     all_records: List[Dict[str, Any]] = []
     source_summary: Dict[str, Any] = {}

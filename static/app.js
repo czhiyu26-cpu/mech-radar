@@ -136,7 +136,7 @@ window.addEventListener("unhandledrejection", (e) => {
   showToast(e.reason?.message === "Failed to fetch" ? "连接失败，请检查本地服务" : (e.reason?.message || "操作失败"));
 });
 
-const SELECT_IDS = ["region", "company_type", "city", "education", "salary", "posted_within", "source"];
+const SELECT_IDS = ["region", "company_type", "city", "education", "salary", "posted_within", "source", "experience", "recruit_type"];
 const TOGGLE_IDS = ["direct", "only_campus", "only_double", "hide_risk", "active"];
 
 function cleanTitle(j) {
@@ -244,6 +244,20 @@ function extractExperience(j) {
   if (m) return `${m[0]}经验`;
   if (/经验不限|无需经验|无经验要求/.test(text)) return "经验不限";
   return "";
+}
+
+// 经验分桶（学 BOSS/智联的经验筛选）：按 JD 明写的年限归类，未写明的单独一档不混入
+function experienceBucket(j) {
+  const exp = extractExperience(j);
+  if (!exp) return (j.recruit_type || "").includes("校招") ? "fresh" : "unknown";
+  if (/经验不限|应届/.test(exp)) return "fresh";
+  const m = exp.match(/(\d{1,2})/);
+  if (!m) return "unknown";
+  const y = parseInt(m[1], 10);
+  if (y <= 1) return "fresh";
+  if (y <= 3) return "1-3";
+  if (y <= 5) return "3-5";
+  return "5+";
 }
 
 function extractSkills(j) {
@@ -575,6 +589,10 @@ function queryCloudJobs(params) {
     const cutoff = new Date(Date.now() - postedWithin * 86400000).toISOString().slice(0, 10);
     jobs = jobs.filter((j) => j.published_at && j.published_at.slice(0, 10) >= cutoff);
   }
+  const expFilter = params.get("experience");
+  if (expFilter) jobs = jobs.filter((j) => experienceBucket(j) === expFilter);
+  const recruitFilter = params.get("recruit_type");
+  if (recruitFilter) jobs = jobs.filter((j) => (j.recruit_type || "").includes(recruitFilter));
   const sourceFilter = params.get("source");
   if (sourceFilter) jobs = jobs.filter((j) => j.source === sourceFilter || (j.source_label || "").includes(sourceFilter));
 
@@ -769,6 +787,7 @@ function renderCard(j) {
             ${isPriority ? '<span class="badge badge-priority">★ 重点</span>' : ""}
             ${j.is_new ? '<span class="badge badge-new">NEW</span>' : ""}
             ${recruitShort !== "未注明" ? `<span class="badge badge-recruit">${esc(recruitShort)}</span>` : ""}
+            ${(() => { const dl = deadlineInfo(j); return dl && !dl.expired && dl.urgent ? `<span class="badge badge-deadline">${esc(dl.text.replace(/^.*截止/, "⏳ 截止"))}</span>` : ""; })()}
           </div>
           <div class="salary-block">
             <span class="salary-text ${salaryClass(j)} num">${esc(sal.main)}</span>
@@ -811,6 +830,24 @@ function renderJobs() {
     ? "当前开启了「明确双休」，仅显示 JD 中明确写出双休或做五休二的岗位；可取消该勾选查看更多规范企业。"
     : "试试减少搜索关键词、放宽筛选条件，或点击右上角「同步职位」获取最新招聘信息。";
   renderSplitPreview();
+}
+
+// 相似岗位（学 BOSS/猎聘的详情页推荐）：同方向优先，其次同公司/同省，按匹配分取前4
+function similarJobsHtml(j) {
+  const pool = (state.jobs && state.jobs.length ? state.jobs : state.allTrackedJobs) || [];
+  const scored = pool.filter((x) => x.id !== j.id).map((x) => {
+    let s = 0;
+    if (x.role_track === j.role_track) s += 3;
+    if (x.company === j.company) s += 2;
+    if (x.region === j.region) s += 1;
+    return { x, s: s * 100 + (x.match_score || 0) };
+  }).filter((o) => o.s >= 100).sort((a, b) => b.s - a.s).slice(0, 4);
+  if (!scored.length) return "";
+  return `<div class="similar-box"><div class="similar-head">相似岗位</div>${scored.map(({ x }) => `
+    <button type="button" class="similar-item" data-similar="${esc(x.id)}">
+      <span class="similar-title">${esc(cleanTitle(x))}</span>
+      <span class="similar-meta">${esc(x.company)} · ${esc(formatLocSummary(x))} · ${esc(formatSalaryPair(x).main)}</span>
+    </button>`).join("")}</div>`;
 }
 
 function buildDetailMarkup(j, isDrawer) {
@@ -898,6 +935,7 @@ function buildDetailMarkup(j, isDrawer) {
 
         ${flags.length ? `<div class="callout-risk"><strong>排雷提示：</strong>${flags.map(esc).join(" · ")}</div>` : ""}
 
+        ${similarJobsHtml(j)}
         <div class="detail-tabs">
           <button type="button" class="detail-tab active" data-pane="jd">职位详情（JD）</button>
           <button type="button" class="detail-tab" data-pane="log">个人备注${note ? " · 已记录" : ""}</button>
@@ -1420,6 +1458,13 @@ function bindEvents() {
 
     if (e.target === $("drawerBackdrop") || e.target.closest("#btnCloseDrawer")) {
       closeDrawer();
+      return;
+    }
+
+    const simBtn = e.target.closest("[data-similar]");
+    if (simBtn) {
+      e.stopPropagation();
+      openDetail(simBtn.dataset.similar);
       return;
     }
 
