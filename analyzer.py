@@ -1,7 +1,7 @@
 """Domain intelligence for mechanical M.S. (workshop scheduling) job filtering.
 
 Handles:
-- Region / city normalization (全国省份/主要城市；武汉为城市级理想区域)
+- Region / city normalization (全国省份为单位，城市仅作展示)
 - Salary normalization to monthly k RMB lower/upper bounds
 - Company nature classification (央国企 / 外企 / 私企)
 - Target role track classification (结构工程师 / 工艺工程师 / IE/智能制造/调度 / 机械综合)
@@ -20,10 +20,10 @@ from typing import Any, Dict, List, Tuple
 
 # City -> (region, canonical_city_cn)
 CITY_MAP: Dict[str, Tuple[str, str]] = {
-    # 武汉
-    "武汉": ("武汉", "武汉"),
-    "wuhan": ("武汉", "武汉"),
-    "光谷": ("武汉", "武汉"),
+    # 湖北（region 以省为单位，city 显示具体城市）
+    "武汉": ("湖北", "武汉"),
+    "wuhan": ("湖北", "武汉"),
+    "光谷": ("湖北", "武汉"),
     # 广东
     "广东": ("广东", "广东"),
     "guangdong": ("广东", "广东"),
@@ -83,7 +83,6 @@ CITY_MAP: Dict[str, Tuple[str, str]] = {
     "盐城": ("江苏", "盐城"),
     "淮安": ("江苏", "淮安"),
     "宿迁": ("江苏", "宿迁"),
-    # 湖北（武汉以外归「湖北」）
     "湖北": ("湖北", "湖北"),
     "宜昌": ("湖北", "宜昌"), "襄阳": ("湖北", "襄阳"), "荆州": ("湖北", "荆州"),
     "黄冈": ("湖北", "黄冈"), "十堰": ("湖北", "十堰"), "孝感": ("湖北", "孝感"),
@@ -227,7 +226,7 @@ def make_dedup_key(company: str, title: str, city: str) -> str:
 
 
 def normalize_location(raw_location: str) -> Tuple[str, str]:
-    """Return (region, city_cn). Region is 武汉 / 广东 / 江苏 / 其他."""
+    """Return (region, city_cn). Region is a province (湖北/广东/江苏/…), city is display-only."""
     if not raw_location:
         return ("其他", "全国/未标注")
     text = raw_location.strip()
@@ -518,8 +517,8 @@ def compute_match_detail(
     if education.startswith("博士"):
         return 15, ["要求博士"], [{"kind": "warn", "text": "岗位硬性要求博士学历"}]
 
-    # 1. Location fit (武汉/广东/江苏)
-    if region in ("武汉", "广东", "江苏"):
+    # 1. Location fit (理想三省 湖北/广东/江苏)
+    if region in ("湖北", "广东", "江苏"):
         score += 14
         reasons.append({"kind": "pos", "text": f"目标区域：{region}"})
     else:

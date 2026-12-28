@@ -60,7 +60,7 @@ class ListingTests(unittest.TestCase):
             jobs = db.query_jobs({"region":region, "city":city, "q":"工业 排程"})["jobs"]
             self.assertEqual(len(jobs),1)
             self.assertEqual(jobs[0]["city"],city)
-        for filters in [{"salary":"target"},{"region":"武汉"},{"only_double":"1"}]:
+        for filters in [{"salary":"target"},{"region":"湖北"},{"only_double":"1"}]:
             self.assertFalse(db.query_jobs(filters)["jobs"])
 
     def test_sync_preserves_tracking(self):
@@ -87,6 +87,8 @@ class ListingTests(unittest.TestCase):
         res_all = db.query_jobs({"region": "target"})
         self.assertNotIn("武汉市", res_all["cities"])
         self.assertIn("武汉", res_all["cities"])
+        self.assertEqual(r2["region"], "湖北")  # 以省为单位，武汉归湖北
+        self.assertEqual(res_all["stats"]["hubei"], 1)
         res_soe = db.query_jobs({"region": "target", "company_type": "央国企"})
         self.assertEqual(res_soe["stats"]["priv"], res_all["stats"]["priv"])
         self.assertTrue(len(res_soe["jobs"][0].get("match_reasons", [])) >= 2)

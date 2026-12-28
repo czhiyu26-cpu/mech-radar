@@ -65,9 +65,9 @@
         <span class="kpi-val num" id="statTotal">0</span>
       </button>
       <span class="kpi-sep"></span>
-      <button class="kpi-pill" data-kpi-region="武汉">
-        <span class="kpi-label">武汉</span>
-        <span class="kpi-val num" id="statWuhan">0</span>
+      <button class="kpi-pill" data-kpi-region="湖北">
+        <span class="kpi-label">湖北</span>
+        <span class="kpi-val num" id="statHubei">0</span>
       </button>
       <button class="kpi-pill" data-kpi-region="广东">
         <span class="kpi-label">广东</span>
@@ -125,14 +125,13 @@
               <i data-icon="pin"></i>
               <select id="region" aria-label="工作地区">
                 <option value="" selected>全国</option>
-                <option value="target">★ 理想三地（汉/粤/苏）</option>
-                <option value="武汉">武汉</option>
+                <option value="target">★ 理想三省（鄂/粤/苏）</option>
+                <option value="湖北">湖北</option>
                 <option value="广东">广东</option>
                 <option value="江苏">江苏</option>
                 <option value="北京">北京</option>
                 <option value="上海">上海</option>
                 <option value="浙江">浙江</option>
-                <option value="湖北">湖北</option>
                 <option value="湖南">湖南</option>
                 <option value="四川">四川</option>
                 <option value="重庆">重庆</option>
@@ -190,7 +189,7 @@
             <button type="button" class="chip" data-track="机械综合">机械综合</button>
           </div>
 
-          <button type="button" class="btn btn-accent-soft btn-sm" id="btnIdealPreset" title="一键套用理想要求：武汉/广东/江苏 + 月薪10K起或面议，综合匹配排序（双休靠排序优先，不硬过滤）">★ 我的理想</button>
+          <button type="button" class="btn btn-accent-soft btn-sm" id="btnIdealPreset" title="一键套用理想要求：湖北/广东/江苏 + 月薪10K起或面议，综合匹配排序（双休靠排序优先，不硬过滤）">★ 我的理想</button>
           <button type="button" class="reset-link" id="clearAll">
             <i data-icon="reset"></i><span>重置筛选</span>
           </button>
@@ -198,7 +197,6 @@
 
         <div class="filter-row filter-controls">
           <div class="select-cluster">
-            <select id="city" aria-label="工作城市"><option value="">全部城市</option></select>
             <select id="company_type" aria-label="企业性质">
               <option value="">企业性质</option>
               <option value="央国企">央国企</option>

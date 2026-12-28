@@ -1,7 +1,7 @@
 """Multi-source live recruitment crawler (100% public, unauthenticated official APIs).
 
 Nationwide mechanical/manufacturing coverage; the user's ideal regions
-(武汉/广东/江苏) are crawled deeper and ranked first, never used as a filter:
+(湖北/广东/江苏) are crawled deeper and ranked first, never used as a filter:
 1. 国聘网 (gp-api.iguopin.com)         — 央国企、研究院、重点制造企业 (全国各省地区码)
 2. 博世集团 (SmartRecruiters API)      — 外企德资标杆 (全国)
 3. 大陆集团 & 艾利丹尼森 (SmartRecruiters) — 外企制造业 (全国)
@@ -63,9 +63,9 @@ def _http_post_json(url: str, payload: Dict[str, Any], timeout: int = 10, extra_
 # ---------------------------------------------------------------------------
 # Source 1: 国聘网 (SOEs / Central SOEs / Research Institutes / Key Mfg)
 # ---------------------------------------------------------------------------
-# 理想区域：抓得更深（大 page_size + 全关键词）
+# 理想三省：抓得更深（大 page_size + 全关键词）；湖北用省代码深抓，归类以省为单位
 IGUOPIN_TARGET_DISTRICTS = [
-    ("武汉", ["000000.420000.420100"]),
+    ("湖北", ["000000.420000"]),
     ("广东", ["000000.440000"]),
     ("江苏", ["000000.320000"]),
 ]
@@ -75,8 +75,7 @@ IGUOPIN_NATIONWIDE_DISTRICTS = [
     ("北京", "110000"), ("天津", "120000"), ("河北", "130000"), ("山西", "140000"),
     ("内蒙古", "150000"), ("辽宁", "210000"), ("吉林", "220000"), ("黑龙江", "230000"),
     ("上海", "310000"), ("浙江", "330000"), ("安徽", "340000"), ("福建", "350000"),
-    ("江西", "360000"), ("山东", "370000"), ("河南", "410000"), ("湖北", "420000"),
-    ("湖南", "430000"), ("广西", "450000"), ("海南", "460000"), ("重庆", "500000"),
+    ("江西", "360000"), ("山东", "370000"), ("河南", "410000"), ("湖南", "430000"), ("广西", "450000"), ("海南", "460000"), ("重庆", "500000"),
     ("四川", "510000"), ("贵州", "520000"), ("云南", "530000"), ("西藏", "540000"),
     ("陕西", "610000"), ("甘肃", "620000"), ("青海", "630000"), ("宁夏", "640000"),
     ("新疆", "650000"),
@@ -146,7 +145,7 @@ def crawl_iguopin(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[s
         picked_loc = loc_str
         for c in loc_candidates:
             reg, _ = analyzer.normalize_location(c)
-            if reg in ("武汉", "广东", "江苏"):
+            if reg in ("湖北", "广东", "江苏"):
                 picked_loc = c
                 break
 
@@ -252,7 +251,7 @@ def crawl_smartrecruiters_company(
             continue
         candidates.append(it)
 
-    candidates.sort(key=lambda it: 0 if it.get("_region") in ("武汉", "广东", "江苏") else 1)
+    candidates.sort(key=lambda it: 0 if it.get("_region") in ("湖北", "广东", "江苏") else 1)
     candidates = candidates[:max_details]
 
     # Fetch detailed JDs in parallel

@@ -138,7 +138,7 @@ window.addEventListener("unhandledrejection", (e) => {
   showToast(e.reason?.message === "Failed to fetch" ? "连接失败，请检查本地服务" : (e.reason?.message || "操作失败"));
 });
 
-const SELECT_IDS = ["region", "company_type", "city", "education", "salary", "posted_within", "source"];
+const SELECT_IDS = ["region", "company_type", "education", "salary", "posted_within", "source"];
 const TOGGLE_IDS = ["direct", "only_campus", "only_double", "hide_risk", "active"];
 
 function cleanTitle(j) {
@@ -147,7 +147,7 @@ function cleanTitle(j) {
 
 function formatLocSummary(j) {
   const locs = j.locations || [j.city];
-  const base = j.region && j.region !== "其他" && j.city !== j.region ? `${j.region}${j.city}` : j.city;
+  const base = j.region && j.region !== "其他" && j.city !== j.region ? `${j.region}·${j.city}` : j.city;
   return locs.length > 1 ? `${base}等${locs.length}地` : base;
 }
 
@@ -295,10 +295,9 @@ function normalizeCityToken(city) {
 }
 
 const REGION_PATTERNS = [
-  ["武汉", /(武汉|光谷|wuhan)/],
   ["广东", /(广东|广州|深圳|佛山|东莞|珠海|惠州|中山|江门|肇庆|汕头|湛江|清远|顺德|guangdong|guangzhou|shenzhen|foshan|dongguan|zhuhai|huizhou|zhongshan)/],
   ["江苏", /(江苏|南京|苏州|无锡|常州|南通|昆山|太仓|张家港|常熟|吴江|江阴|宜兴|扬州|镇江|泰州|徐州|连云港|盐城|淮安|宿迁|jiangsu|nanjing|suzhou|wuxi|changzhou|nantong|kunshan|yangzhou|zhenjiang|xuzhou)/],
-  ["湖北", /(湖北|宜昌|襄阳|荆州|黄冈|十堰|孝感|荆门|鄂州|黄石|咸宁|随州)/],
+  ["湖北", /(湖北|武汉|光谷|宜昌|襄阳|荆州|黄冈|十堰|孝感|荆门|鄂州|黄石|咸宁|随州|wuhan)/],
   ["北京", /(北京|beijing)/], ["上海", /(上海|shanghai)/],
   ["天津", /(天津|tianjin)/], ["重庆", /(重庆|chongqing)/],
   ["浙江", /(浙江|杭州|宁波|温州|嘉兴|绍兴|金华|台州|hangzhou)/],
@@ -469,7 +468,7 @@ function queryCloudJobs(params) {
   const nationwidePool = statPool.filter((j) => j.app_status !== "archived");
   const stats = {
     total: nationwidePool.length,
-    wuhan: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "武汉")).length,
+    hubei: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "湖北")).length,
     guangdong: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "广东")).length,
     jiangsu: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "江苏")).length,
     soe: nationwidePool.filter((j) => j.company_type === "央国企").length,
@@ -497,11 +496,9 @@ function queryCloudJobs(params) {
 
   const reg = params.get("region");
   let regions = null;
-  if (reg === "target") regions = new Set(["武汉", "广东", "江苏"]);
+  if (reg === "target") regions = new Set(["湖北", "广东", "江苏"]);
   else if (reg) regions = new Set([reg]);
-  if (regions && regions.has("湖北")) regions.add("武汉");
 
-  const cityFilter = params.get("city");
   const citiesSet = new Set();
   const visible = [];
   for (const orig of jobs) {
@@ -509,9 +506,8 @@ function queryCloudJobs(params) {
     const matching = locs.filter((c) => !regions || regions.has(regionOfCity(c)));
     if (!matching.length) continue;
     matching.forEach((c) => citiesSet.add(c));
-    if (cityFilter && !matching.includes(cityFilter)) continue;
     const j = { ...orig };
-    j.city = cityFilter || (matching.includes(j.city) ? j.city : matching[0]);
+    j.city = matching.includes(j.city) ? j.city : matching[0];
     j.region = regionOfCity(j.city);
     visible.push(j);
   }
@@ -619,10 +615,6 @@ async function fetchJobs() {
   state.lastRun = data.last_run || null;
   state.crawlHistory = data.crawl_history || [];
 
-  const cities = new Set(data.cities || []);
-  if (params.get("city")) cities.add(params.get("city"));
-  $("city").replaceChildren(new Option("全部城市", ""), ...Array.from(cities, (c) => new Option(c, c)));
-  $("city").value = params.get("city") || "";
   document.querySelectorAll(".select-cluster select").forEach((s) => s.classList.toggle("chosen", !!s.value));
 
   if (!state.jobs.some((j) => j.id === state.selectedId)) {
@@ -656,7 +648,7 @@ async function fetchKanbanJobs() {
 function renderStats() {
   const s = state.stats;
   $("statTotal").textContent = s.total ?? 0;
-  $("statWuhan").textContent = s.wuhan ?? 0;
+  $("statHubei").textContent = s.hubei ?? 0;
   $("statGuangdong").textContent = s.guangdong ?? 0;
   $("statJiangsu").textContent = s.jiangsu ?? 0;
   $("statSoe").textContent = s.soe ?? 0;
@@ -1014,7 +1006,7 @@ function renderSourcesView() {
     {
       key: "iguopin",
       name: "国聘网 · 央国企与重点企业",
-      desc: "直连国聘网官方搜索接口，按武汉/广东/江苏定向抓取工艺、结构、智能制造、机械研发等岗位。",
+      desc: "直连国聘网官方搜索接口，按湖北/广东/江苏等全国各省抓取工艺、结构、智能制造、机械研发等岗位。",
     },
     {
       key: "bosch",
@@ -1167,7 +1159,7 @@ function clearAll() {
 }
 
 function applyIdealPreset() {
-  // 理想要求：目标三地 + 月薪10K起或面议 + 综合匹配排序；双休靠排序优先，不开硬过滤
+  // 理想要求：理想三省（鄂/粤/苏） + 月薪10K起或面议 + 综合匹配排序；双休靠排序优先，不开硬过滤
   for (const k of SELECT_IDS) $(k).value = "";
   $("region").value = "target";
   $("salary").value = "target";
@@ -1179,7 +1171,7 @@ function applyIdealPreset() {
   document.querySelectorAll("[data-track]").forEach((b) => b.classList.toggle("active", b.dataset.track === ""));
   document.querySelectorAll("[data-sort]").forEach((b) => b.classList.toggle("active", b.dataset.sort === "match"));
   search("");
-  showToast("已套用理想要求：汉/粤/苏 + 10K起或面议，双休优先排序");
+  showToast("已套用理想要求：鄂/粤/苏 + 10K起或面议，双休优先排序");
 }
 
 function clearEverythingCompletely() {
@@ -1273,10 +1265,7 @@ function bindEvents() {
   $("btnResetFilters").onclick = clearEverythingCompletely;
 
   for (const k of SELECT_IDS.concat(TOGGLE_IDS)) {
-    $(k).onchange = () => {
-      if (k === "region") $("city").value = "";
-      fetchJobs();
-    };
+    $(k).onchange = () => { fetchJobs(); };
   }
 
   document.querySelectorAll("[data-track]").forEach((b) => {
@@ -1314,7 +1303,6 @@ function bindEvents() {
     b.onclick = () => {
       switchView("radar");
       $("region").value = b.dataset.kpiRegion;
-      $("city").value = "";
       fetchJobs();
     };
   });

@@ -302,11 +302,11 @@ def query_jobs(filters: Dict[str, Any]) -> Dict[str, Any]:
         if (filters.get("direct") != "1" or not j.get("directory_only"))
         and (filters.get("active") != "1" or not j.get("deadline_at") or j["deadline_at"] >= today_str)
     ]
-    # 全国池：total 为全国在招，武汉/广东/江苏为理想区域分项
+    # 全国池：total 为全国在招，湖北/广东/江苏为理想三省分项（以省为单位）
     nationwide_pool = [j for j in stat_pool if j["app_status"] != "archived"]
     computed_stats = {
         "total": len(nationwide_pool),
-        "wuhan": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "武汉" for c in j["locations"])),
+        "hubei": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "湖北" for c in j["locations"])),
         "guangdong": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "广东" for c in j["locations"])),
         "jiangsu": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "江苏" for c in j["locations"])),
         "soe": sum(1 for j in nationwide_pool if j["company_type"] == "央国企"),
@@ -335,9 +335,7 @@ def query_jobs(filters: Dict[str, Any]) -> Dict[str, Any]:
         jobs = [j for j in jobs if not j.get("directory_only")]
     regions = {region} if region and region not in ("全部", "target", "全国") else set()
     if not regions and (region == "target" or filters.get("only_target_regions") == "1"):
-        regions = {"武汉", "广东", "江苏"}
-    if "湖北" in regions:
-        regions.add("武汉")  # 武汉是城市级理想区域，归属湖北
+        regions = {"湖北", "广东", "江苏"}
     cities = set()
     visible = []
     for j in jobs:
