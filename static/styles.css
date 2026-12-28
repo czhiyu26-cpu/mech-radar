@@ -1883,3 +1883,19 @@ i svg {
     grid-template-columns: 1fr;
   }
 }
+
+/* 手机适配补充：筛选/工具栏/卡片在窄屏不横向溢出 */
+@media (max-width: 760px) {
+  body { overflow-x: hidden; }
+  .search-bar { min-width: 0; flex-wrap: wrap; height: auto; }
+  .select-cluster { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+  .select-cluster select { flex: 1 1 30%; min-width: 0; }
+  .toolbar-right { width: 100%; overflow-x: auto; }
+  .segmented { max-width: 100%; overflow-x: auto; }
+  .job-card { padding: 13px 14px 12px; }
+  .card-row-1 { flex-wrap: wrap; gap: 6px; }
+  .salary-sub { white-space: normal; text-align: right; }
+  .legend-row { font-size: 11.5px; gap: 4px 10px; }
+  .detail-drawer { width: 100vw; }
+  .toggle-pill { height: 34px; }
+}
