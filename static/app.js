@@ -1104,8 +1104,8 @@ function renderSourcesView() {
     },
     {
       key: "beisen",
-      name: "汇川技术 & 迈瑞医疗 官网直招",
-      desc: "迈瑞提供官网直投直链；汇川旧版历史记录默认隐藏（取消「隐藏待核实」可查看检索参考）。",
+      name: "企业官网直招（11 家）",
+      desc: "汇川、迈瑞、精测电子、法士特、史陶比尔、东山精密等 11 家企业官网直招，岗位直链官方投递页。",
     },
     {
       key: "mnc_extra",
@@ -1119,7 +1119,7 @@ function renderSourcesView() {
     const statusBadge = !info
       ? '<span class="badge badge-recruit">待首次同步</span>'
       : info.error
-        ? '<span class="badge badge-wlb-risk">部分异常</span>'
+        ? '<span class="badge badge-neutral">个别超时</span>'
         : '<span class="badge badge-wlb-confirmed">同步成功</span>';
     const metricText = info
       ? `最近抓取：${info.kept ?? 0} 条职位（扫描 ${info.raw ?? 0} 条）${info.error ? " · " + info.error : ""}`
