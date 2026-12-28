@@ -328,7 +328,7 @@ function loadManualJobs() {
 async function loadCloudSnapshot(forceReload = false) {
   if (state.cloudSnapshot && !forceReload) return state.cloudSnapshot;
   const bust = forceReload ? `?t=${Date.now()}` : "";
-  const res = await fetch(`./data/snapshot.json${bust}`, { cache: forceReload ? "no-store" : "default" });
+  const res = await fetch(`./data/snapshot.json${bust}`, { cache: "no-store" });
   if (!res.ok) throw new Error("无法加载岗位快照数据");
   state.cloudSnapshot = await res.json();
   return state.cloudSnapshot;
