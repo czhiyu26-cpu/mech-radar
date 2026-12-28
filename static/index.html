@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MechRadar · 机械硕士求职雷达</title>
+  <meta name="theme-color" content="#1D4ED8" />
+  <link rel="stylesheet" href="./static/styles.css?v=5" />
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="/" aria-label="MechRadar 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 12l6.2-6.2"></path>
+              <circle cx="18.2" cy="5.8" r="1.5" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </span>
+          <span class="brand-name">MechRadar</span>
+          <span class="brand-sub">机械硕士 · 车间调度求职雷达</span>
+        </a>
+
+        <nav class="view-tabs" aria-label="主导航">
+          <button class="view-tab active" data-view="radar">职位雷达</button>
+          <button class="view-tab" data-view="kanban">我的投递 <span class="tab-badge num" id="kanbanCount">0</span></button>
+          <button class="view-tab" data-view="sources">招聘来源</button>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="sync-status num" id="syncStatus">准备就绪</span>
+        <div class="dropdown-wrap">
+          <button class="btn btn-secondary" id="btnExportMenu" title="导出投递进度表">
+            <i data-icon="download"></i><span>导出</span>
+          </button>
+          <div class="popover hidden" id="exportPopover">
+            <button type="button" class="popover-item popover-btn" data-export="csv">导出为 CSV（Excel 打开）</button>
+            <button type="button" class="popover-item popover-btn" data-export="md">导出为 Markdown 表格</button>
+            <div class="popover-sep"></div>
+            <button type="button" class="popover-item popover-btn" data-export="backup">导出跨电脑备份（.json）</button>
+            <button type="button" class="popover-item popover-btn" id="btnImportBackup">导入跨电脑备份（.json）</button>
+            <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="btnManualAdd">
+          <i data-icon="plus"></i><span>录入职位</span>
+        </button>
+        <button class="btn btn-primary" id="btnCrawl">
+          <i id="crawlDot" data-icon="refresh"></i><span id="crawlBtnText">同步职位</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slim Live KPI Pulse Strip -->
+  <section class="kpi-strip" aria-label="在库概况">
+    <div class="shell kpi-inner">
+      <button class="kpi-pill" data-kpi-region="target" title="查看武汉/广东/江苏全部在招">
+        <span class="kpi-label">目标库</span>
+        <span class="kpi-val num" id="statTotal">0</span>
+      </button>
+      <span class="kpi-sep"></span>
+      <button class="kpi-pill" data-kpi-region="武汉">
+        <span class="kpi-label">武汉</span>
+        <span class="kpi-val num" id="statWuhan">0</span>
+      </button>
+      <button class="kpi-pill" data-kpi-region="广东">
+        <span class="kpi-label">广东</span>
+        <span class="kpi-val num" id="statGuangdong">0</span>
+      </button>
+      <button class="kpi-pill" data-kpi-region="江苏">
+        <span class="kpi-label">江苏</span>
+        <span class="kpi-val num" id="statJiangsu">0</span>
+      </button>
+      <span class="kpi-sep"></span>
+      <button class="kpi-pill" data-kpi-type="央国企">
+        <span class="kpi-dot dot-soe"></span>
+        <span class="kpi-label">央国企</span>
+        <span class="kpi-val num" id="statSoe">0</span>
+      </button>
+      <button class="kpi-pill" data-kpi-type="外企">
+        <span class="kpi-dot dot-mnc"></span>
+        <span class="kpi-label">外企</span>
+        <span class="kpi-val num" id="statMnc">0</span>
+      </button>
+      <button class="kpi-pill" data-kpi-type="私企">
+        <span class="kpi-dot dot-priv"></span>
+        <span class="kpi-label">私企</span>
+        <span class="kpi-val num" id="statPriv">0</span>
+      </button>
+      <span class="kpi-sep"></span>
+      <button class="kpi-pill" id="kpiDoubleBtn" title="仅看 JD 明确注明双休/做五休二">
+        <span class="kpi-dot dot-green"></span>
+        <span class="kpi-label">明确双休</span>
+        <span class="kpi-val num" id="statDouble">0</span>
+      </button>
+
+      <div class="kpi-spacer"></div>
+
+      <button class="kpi-funnel" id="kpiFunnelBtn" title="打开投递进度看板">
+        <span>待投 <strong class="num" id="statSaved">0</strong></span>
+        <span class="funnel-dot">·</span>
+        <span>已网申 <strong class="num" id="statApplied">0</strong></span>
+        <span class="funnel-dot">·</span>
+        <span>面试 <strong class="num text-accent" id="statInterview">0</strong></span>
+        <span class="funnel-dot">·</span>
+        <span>Offer <strong class="num text-green" id="statOffer">0</strong></span>
+      </button>
+    </div>
+  </section>
+
+  <main class="shell workspace">
+    <!-- VIEW 1: RADAR -->
+    <div id="viewRadar">
+      <!-- Clean Precision Search & Filter Panel -->
+      <section class="filter-panel" aria-label="搜索与筛选">
+        <div class="search-row">
+          <form id="searchForm" class="search-bar">
+            <label class="region-select-wrap">
+              <i data-icon="pin"></i>
+              <select id="region" aria-label="工作地区">
+                <option value="target" selected>目标三地（汉/粤/苏）</option>
+                <option value="武汉">武汉</option>
+                <option value="广东">广东</option>
+                <option value="江苏">江苏</option>
+                <option value="">全部地区（含其他）</option>
+              </select>
+            </label>
+            <span class="bar-divider"></span>
+            <div class="search-input-wrap">
+              <i data-icon="search" class="search-ico"></i>
+              <input id="searchInput" aria-label="职位搜索" placeholder="搜索岗位、公司或关键词（空格组合，如：苏州 智能制造） · 按 / 聚焦" autocomplete="off" />
+              <button type="button" id="searchClear" class="search-clear hidden" aria-label="清空搜索">×</button>
+            </div>
+            <button class="btn btn-primary search-submit" type="submit">搜索</button>
+          </form>
+
+          <div class="hot-keywords" id="keywords">
+            <span class="hot-label">热搜词</span>
+            <button type="button">智能制造</button>
+            <button type="button">车间调度</button>
+            <button type="button">工艺工程</button>
+            <button type="button">结构设计</button>
+            <button type="button">工业工程</button>
+            <button type="button">MES</button>
+            <button type="button">SolidWorks</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="track-chips" id="tracks" role="group" aria-label="职位方向">
+            <button type="button" class="chip active" data-track="">全部方向</button>
+            <button type="button" class="chip" data-track="IE/智能制造/调度">IE / 智能制造 / 调度</button>
+            <button type="button" class="chip" data-track="工艺工程师">工艺工程师</button>
+            <button type="button" class="chip" data-track="结构工程师">结构工程师</button>
+            <button type="button" class="chip" data-track="机械综合">机械综合</button>
+          </div>
+
+          <button type="button" class="reset-link" id="clearAll">
+            <i data-icon="reset"></i><span>重置筛选</span>
+          </button>
+        </div>
+
+        <div class="filter-row filter-controls">
+          <div class="select-cluster">
+            <select id="city" aria-label="工作城市"><option value="">全部城市</option></select>
+            <select id="company_type" aria-label="企业性质">
+              <option value="">企业性质</option>
+              <option value="央国企">央国企</option>
+              <option value="外企">外企</option>
+              <option value="私企">私企</option>
+            </select>
+            <select id="salary" aria-label="月薪要求">
+              <option value="">不限薪资</option>
+              <option value="target" selected>10K 起或面议</option>
+              <option value="10">10K 起</option>
+              <option value="12">12K 起</option>
+              <option value="15">15K 起</option>
+              <option value="20">20K 起</option>
+              <option value="talk">仅看面议</option>
+            </select>
+            <select id="education" aria-label="学历要求">
+              <option value="">学历不限</option>
+              <option value="硕士">硕士</option>
+              <option value="本科">本科</option>
+              <option value="博士">博士</option>
+              <option value="大专">大专</option>
+              <option value="未注明">未注明</option>
+            </select>
+          </div>
+
+          <div class="toggle-cluster">
+            <label class="toggle-pill"><input id="only_campus" type="checkbox" /><span>只看校招</span></label>
+            <label class="toggle-pill"><input id="only_double" type="checkbox" /><span>明确双休</span></label>
+            <label class="toggle-pill"><input id="hide_risk" type="checkbox" checked /><span>隐藏风险岗</span></label>
+            <label class="toggle-pill" title="隐藏仅有招聘首页、无法核实具体职位详情的旧记录"><input id="direct" type="checkbox" checked /><span>隐藏待核实</span></label>
+            <label class="toggle-pill"><input id="active" type="checkbox" checked /><span>隐藏已截止</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Crawl Progress Banner -->
+      <div id="crawlBanner" class="crawl-banner hidden">
+        <span class="spinner"></span>
+        <span id="crawlBannerText">正在同步最新招聘信息...</span>
+      </div>
+
+      <!-- Toolbar: Result count + Sort + Layout Mode Switch -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <h1 class="toolbar-title">匹配职位</h1>
+          <span class="count-badge num" id="resultCount">0</span>
+          <span class="toolbar-hint">快捷键：<kbd>↑</kbd><kbd>↓</kbd> 切岗 · <kbd>S</kbd> 收藏 · <kbd>Esc</kbd> 关闭</span>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="segmented" id="sorts" aria-label="排序方式">
+            <button type="button" class="active" data-sort="match">综合匹配</button>
+            <button type="button" data-sort="latest">最新发布</button>
+            <button type="button" data-sort="salary">薪资最高</button>
+            <button type="button" data-sort="deadline">即将截止</button>
+          </div>
+
+          <div class="segmented layout-switch" id="layoutSwitch" aria-label="排版模式">
+            <button type="button" class="active" data-layout="grid" title="双列卡片视图（一屏扫更多岗位）">
+              <i data-icon="grid"></i><span>双列网格</span>
+            </button>
+            <button type="button" data-layout="split" title="左右分栏速览（适合连续阅读 JD）">
+              <i data-icon="split"></i><span>分栏速览</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Job Stage (switches seamlessly between 2-col Grid and Master-Detail Split) -->
+      <div id="jobStage" class="stage-grid">
+        <div id="jobList" class="job-list"></div>
+        <aside id="preview" class="split-preview hidden" aria-label="职位速览"></aside>
+      </div>
+
+      <!-- Empty State -->
+      <section class="empty-state hidden" id="emptyState">
+        <div class="empty-title">当前筛选条件下暂无匹配岗位</div>
+        <p class="empty-desc" id="emptyHint">可以放宽筛选条件，或点击立即同步获取最新招聘信息。</p>
+        <div class="empty-actions">
+          <button class="btn btn-secondary" id="btnResetFilters">重置筛选条件</button>
+          <button class="btn btn-primary" id="btnEmptyCrawl">同步最新职位</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: KANBAN TRACKER -->
+    <div id="viewKanban" class="view-panel hidden">
+      <div class="kanban-header">
+        <div>
+          <h2 class="section-title">个人投递进度看板</h2>
+          <p class="section-sub">点击任意卡片查看详情并记录内推码、面试复盘。全部数据持久保存在本地 SQLite。</p>
+        </div>
+        <div class="kanban-actions">
+          <button type="button" class="btn btn-secondary" data-export="csv">导出 CSV</button>
+          <button type="button" class="btn btn-secondary" data-export="md">导出 Markdown</button>
+          <button type="button" class="btn btn-secondary" data-export="backup">备份 JSON</button>
+        </div>
+      </div>
+      <div class="kanban-board" id="kanbanBoard"></div>
+    </div>
+
+    <!-- VIEW 3: DATA SOURCES -->
+    <div id="viewSources" class="view-panel hidden">
+      <div class="sources-header">
+        <div>
+          <h2 class="section-title">招聘数据源监控</h2>
+          <p class="section-sub">直连公开官方接口，自动清洗 HTML 实体、去重并计算车间调度/机械硕士匹配度。是否仍在招以原始链接为准。</p>
+        </div>
+        <button class="btn btn-primary" id="btnDeepCrawl">执行全量深度同步</button>
+      </div>
+
+      <div class="history-card directory">
+        <span class="directory-label">常用官方招聘直达：</span>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.iguopin.com/">国聘网 ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.nowcoder.com/jobs">牛客校招 ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.zhaopin.com/">智联招聘 ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://mindray.zhiye.com/campus/jobs">迈瑞校招 ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://recruit.inovance.com/#/social/jobs">汇川招聘 ↗</a>
+      </div>
+
+      <div class="source-grid" id="sourceGrid"></div>
+
+      <div class="history-card">
+        <h3 class="card-heading">最近同步记录</h3>
+        <div id="crawlHistoryList" class="history-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Slide-over Detail Drawer (used in Grid mode & mobile/Kanban) -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="detail-drawer hidden" id="detailDrawer" aria-label="职位详情"></aside>
+
+  <!-- Manual Add / Smart JD Parser Modal -->
+  <div class="modal-backdrop hidden" id="manualModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">粘贴 JD 智能录入</h3>
+          <p class="modal-sub">从微信群、公众号、牛客或 Boss 复制招聘信息，自动提取薪资、城市、双休风险和调度匹配度。</p>
+        </div>
+        <button class="icon-btn" id="btnCloseModal" aria-label="关闭弹窗">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <div class="label-row">
+            <label for="pasteJdInput">原始招聘文本</label>
+            <button type="button" class="btn btn-accent-soft btn-sm" id="btnParseJd">⚡ 智能提取字段</button>
+          </div>
+          <textarea id="pasteJdInput" rows="4" placeholder="粘贴完整 JD（含岗位名、公司、地点、薪资、职责要求及投递网址）..."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="mTitle">岗位名称 *</label>
+            <input type="text" id="mTitle" placeholder="例如：工艺规划工程师（智能制造方向）" />
+          </div>
+          <div class="form-group">
+            <label for="mCompany">公司名称 *</label>
+            <input type="text" id="mCompany" placeholder="例如：博世汽车部件（苏州）有限公司" />
+          </div>
+          <div class="form-group">
+            <label for="mCity">工作城市</label>
+            <input type="text" id="mCity" placeholder="武汉 / 深圳 / 苏州 / 南京..." />
+          </div>
+          <div class="form-group">
+            <label for="mSalary">薪资范围</label>
+            <input type="text" id="mSalary" placeholder="例如：14-18k·14薪 或 18万元/年 或 面议" />
+          </div>
+          <div class="form-group">
+            <label for="mEducation">学历要求</label>
+            <input type="text" id="mEducation" placeholder="硕士 / 本科及以上" />
+          </div>
+          <div class="form-group">
+            <label for="mRecruit">招聘类型</label>
+            <select id="mRecruit">
+              <option value="未注明">未注明</option>
+              <option value="校招">校招</option>
+              <option value="社招">社招</option>
+              <option value="实习">实习</option>
+              <option value="全职">全职</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mCompanyType">企业性质</label>
+            <select id="mCompanyType">
+              <option value="">自动识别</option>
+              <option value="央国企">央国企</option>
+              <option value="外企">外企</option>
+              <option value="私企">私企</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mRoleTrack">岗位方向</label>
+            <select id="mRoleTrack">
+              <option value="">自动识别</option>
+              <option value="工艺工程师">工艺工程师</option>
+              <option value="结构工程师">结构工程师</option>
+              <option value="IE/智能制造/调度">IE/智能制造/调度</option>
+              <option value="机械综合">机械综合</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mUrl">招聘原文链接</label>
+          <input type="url" id="mUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label for="mNote">初始备注（内推码 / 来源）</label>
+          <input type="text" id="mNote" placeholder="例如：师兄内推，双休，工作地点光谷" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelModal">取消</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitManual">保存并收藏</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./static/app.js?v=5"></script>
+</body>
+</html>

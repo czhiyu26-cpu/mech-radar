@@ -1,0 +1,67 @@
+name: Daily Crawl & Deploy MechRadar
+
+on:
+  schedule:
+    # Runs every day at 08:30 Beijing Time (00:30 UTC)
+    - cron: "30 0 * * *"
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  crawl_and_build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Crawl latest jobs & build static bundle
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          python build_site.py --crawl --repo-url "${{ github.server_url }}/${{ github.repository }}"
+          python test_radar.py
+
+      - name: Commit updated snapshot.json when changed
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet data/snapshot.json; then
+            git add data/snapshot.json
+            git commit -m "chore: daily crawl snapshot $(date +'%Y-%m-%d %H:%M')"
+            git push
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: crawl_and_build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

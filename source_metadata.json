@@ -1,0 +1,822 @@
+{
+  "https://mindray.zhiye.com/zpdetail/351573581": {
+    "apply_url": "https://mindray.zhiye.com/intern/detail?jobAdId=12fce0f6-7cdb-434f-a5b8-37087c0b1c90",
+    "locations": [
+      "武汉"
+    ],
+    "published_at": "2026-06-05",
+    "recruit_type": "实习"
+  },
+  "https://mindray.zhiye.com/zpdetail/351573582": {
+    "apply_url": "https://mindray.zhiye.com/intern/detail?jobAdId=a769c79a-e57e-42f7-8b14-a8d3794a721d",
+    "locations": [
+      "武汉"
+    ],
+    "published_at": "2026-06-05",
+    "recruit_type": "实习"
+  },
+  "https://mindray.zhiye.com/zpdetail/351573585": {
+    "apply_url": "https://mindray.zhiye.com/intern/detail?jobAdId=16989100-9896-41e4-b353-4c3e028f5c0f",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-06-05",
+    "recruit_type": "实习"
+  },
+  "https://mindray.zhiye.com/zpdetail/351573587": {
+    "apply_url": "https://mindray.zhiye.com/intern/detail?jobAdId=bf0959ef-7094-474a-bb4f-d3998e7dafed",
+    "locations": [
+      "深圳",
+      "武汉"
+    ],
+    "published_at": "2026-06-05",
+    "recruit_type": "实习"
+  },
+  "https://mindray.zhiye.com/zpdetail/351601243": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=4b156440-a0b3-480e-bd30-049c88e01568",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-21",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351601245": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=b964ef09-a2f0-4ba9-8269-c185a1f2a9dd",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-21",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351601246": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=5fb4fa41-78ab-4ad1-88f2-a45504a54d49",
+    "locations": [
+      "深圳",
+      "武汉",
+      "北京"
+    ],
+    "published_at": "2026-08-21",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351604818": {
+    "apply_url": "https://mindray.zhiye.com/social/detail?jobAdId=bd498356-3337-4a15-8999-b0b738c0dbec",
+    "locations": [
+      "昆明"
+    ],
+    "published_at": "2026-08-28",
+    "recruit_type": "社招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605947": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=afbce810-d5d2-4408-b2ef-e78b808f5fbd",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605948": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=a87a611e-cbeb-45f0-8db0-980a59ef97d4",
+    "locations": [
+      "深圳",
+      "武汉"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605950": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=178681f4-05d9-4e5b-8890-e7d5bb0fe194",
+    "locations": [
+      "深圳",
+      "北京"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605953": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=521a5f32-2f46-41e0-b323-cdaffe6476d9",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605955": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=28f2ac16-29f7-4b15-844c-2f6693aac99d",
+    "locations": [
+      "武汉"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605956": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=230a5c58-5595-4ed9-8216-d48c77358f05",
+    "locations": [
+      "武汉"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605957": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=232018a9-9c1d-4ba4-a929-76a0b0d57fb5",
+    "locations": [
+      "武汉",
+      "深圳"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605958": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=2601ca7c-8537-407b-8c6b-f92fbe2472fe",
+    "locations": [
+      "深圳",
+      "武汉",
+      "南京"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605966": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=149afc23-9dd6-4ba3-a22b-e2ae620db2cc",
+    "locations": [
+      "新加坡"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605967": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=838f791b-5f2f-447c-830a-50b2842477ab",
+    "locations": [
+      "武汉"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605968": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=63e2a461-acd5-4d77-a6ea-a9acd53500e6",
+    "locations": [
+      "武汉"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605969": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=795687ef-7712-4a9a-8eb8-54f5713e9e68",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605970": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=9541b949-171d-4de7-a6ee-322348a4d6ee",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605971": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=6b7de646-cdae-4e82-8720-338e8c5345ce",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351605981": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=1568a641-80d1-437d-b3e8-49be4d73bb6f",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-08-31",
+    "recruit_type": "校招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351615891": {
+    "apply_url": "https://mindray.zhiye.com/social/detail?jobAdId=8c9e5cda-10ca-4a06-8bd4-0910d6b0a40d",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-09-20",
+    "recruit_type": "社招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351622510": {
+    "apply_url": "https://mindray.zhiye.com/social/detail?jobAdId=49e48b78-3b28-4b65-9a79-88229e93016e",
+    "locations": [
+      "武汉"
+    ],
+    "published_at": "2026-10-23",
+    "recruit_type": "社招"
+  },
+  "https://mindray.zhiye.com/zpdetail/351628063": {
+    "apply_url": "https://mindray.zhiye.com/campus/detail?jobAdId=0807cfbb-4423-4521-9a7f-a13dfc7f0c09",
+    "locations": [
+      "深圳"
+    ],
+    "published_at": "2026-11-16",
+    "recruit_type": "校招"
+  },
+  "https://www.iguopin.com/job/detail?id=212233981742025377": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=214600928169428325": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=214600928186140005": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=214600928186205541": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=214934093647840627": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=214934101818344819": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215018062909277539": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215018764817663328": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215168840722548244": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215168841309750804": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215736433116184694": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215736938110386294": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215737395021086822": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=215997302416867522": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=216618266322273066": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=217470226302764308": {
+    "experience": "应届生",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=217477544977368340": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=217477586081547545": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=217645207196272077": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=217645391695316435": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=218175158127429158": {
+    "experience": "应届生",
+    "locations": [
+      "武汉市"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=218207579694695977": {
+    "experience": "应届生",
+    "locations": [
+      "武汉市"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=218632096778813659": {
+    "experience": "应届生",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=219660199458243299": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=220355469703644157": {
+    "experience": "经验不限",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=220355472471884797": {
+    "experience": "经验不限",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=220355474082497533": {
+    "experience": "经验不限",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=220355474350932989": {
+    "experience": "经验不限",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=220517655218488544": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=220517739943429119": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=220518118689080544": {
+    "experience": "1-5年",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=221687220380108263": {
+    "experience": "3-5年",
+    "locations": [
+      "珠海市"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=221723982565475829": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=221804337192502771": {
+    "experience": "应届生",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=221822276062938613": {
+    "experience": "应届生",
+    "locations": [
+      "烟台",
+      "威海",
+      "湛江",
+      "防城港"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=221961322592470681": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=221981723653572237": {
+    "experience": "应届生",
+    "locations": [
+      "上海",
+      "苏州",
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=222235842641397398": {
+    "experience": "应届生",
+    "locations": [
+      "苏州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=222275201251936011": {
+    "experience": "应届生",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=222815851768711856": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=223272927255071410": {
+    "experience": "应届生",
+    "locations": [
+      "中山"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=223273330428349091": {
+    "experience": "应届生",
+    "locations": [
+      "中山"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=223525929450736304": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=224440288695815758": {
+    "experience": "应届生",
+    "locations": [
+      "上海",
+      "苏州",
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=224694235532623909": {
+    "experience": "1-3年",
+    "locations": [
+      "苏州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=224843696636431962": {
+    "experience": "应届生",
+    "locations": [
+      "常州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=224843985053548553": {
+    "experience": "应届生",
+    "locations": [
+      "常州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=224844459446111811": {
+    "experience": "应届生",
+    "locations": [
+      "常州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=224848580400123468": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=225279135386177100": {
+    "experience": "应届生",
+    "locations": [
+      "武汉市"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=225281635409461878": {
+    "experience": "应届生",
+    "locations": [
+      "武汉市"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=225445391405941794": {
+    "experience": "应届生",
+    "locations": [
+      "珠海"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=225448411237712890": {
+    "experience": "应届生",
+    "locations": [
+      "江门"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=225742036358137213": {
+    "experience": "5-10年",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=226278185447196053": {
+    "experience": "应届生",
+    "locations": [
+      "常州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=226865959757938706": {
+    "experience": "应届生",
+    "locations": [
+      "南通"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227379223046654103": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227441228835195038": {
+    "experience": "应届生",
+    "locations": [
+      "上海",
+      "江苏",
+      "浙江",
+      "安徽"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227444725190232219": {
+    "experience": "5-10年",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227485618077173923": {
+    "experience": "1-3年",
+    "locations": [
+      "珠海市"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227600216008690842": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227737709873990798": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227756112533785755": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227773460728777865": {
+    "experience": "5-10年",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=227905587696897165": {
+    "experience": "应届生",
+    "locations": [
+      "北京",
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=228363936557173914": {
+    "experience": "应届生",
+    "locations": [
+      "深圳"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=228455610000084123": {
+    "experience": "应届生",
+    "locations": [
+      "苏州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=228637326274727627": {
+    "experience": "5-10年",
+    "locations": [
+      "广东"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=228649377147653842": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=228653438190227169": {
+    "experience": "应届生",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=228896605464432635": {
+    "experience": "5-10年",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229337961387261967": {
+    "experience": "应届生",
+    "locations": [
+      "镇江"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229364307622629361": {
+    "experience": "应届生",
+    "locations": [
+      "上海",
+      "苏州",
+      "广州",
+      "西安"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229364843822452728": {
+    "experience": "应届生",
+    "locations": [
+      "上海",
+      "苏州",
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229365490550575093": {
+    "experience": "应届生",
+    "locations": [
+      "上海",
+      "苏州",
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229492914781163512": {
+    "experience": "应届生",
+    "locations": [
+      "山东",
+      "江苏",
+      "内蒙古",
+      "安徽"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229492915687133176": {
+    "experience": "应届生",
+    "locations": [
+      "山东",
+      "内蒙古",
+      "江苏",
+      "安徽"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229492917499072504": {
+    "experience": "应届生",
+    "locations": [
+      "山东",
+      "内蒙古",
+      "江苏",
+      "安徽"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229837795638641499": {
+    "experience": "1-3年",
+    "locations": [
+      "广州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=229950612031144803": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=230501994849112900": {
+    "experience": "3-5年",
+    "locations": [
+      "广东"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=230513429293564859": {
+    "experience": "应届生",
+    "locations": [
+      "镇江"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=230632775730856884": {
+    "experience": "1-3年",
+    "locations": [
+      "珠海市"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=230778462380491912": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=230782965251048582": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=231362829473551540": {
+    "experience": "应届生",
+    "locations": [
+      "北京",
+      "苏州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=231385242844267802": {
+    "experience": "经验不限",
+    "locations": [
+      "武汉"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=231682699427841296": {
+    "experience": "经验不限",
+    "locations": [
+      "惠州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=231682699428037904": {
+    "experience": "经验不限",
+    "locations": [
+      "惠州"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=232369523603277971": {
+    "experience": "5-10年",
+    "locations": [
+      "连云港"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=232660372530665726": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=232670841899321484": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=232704432788215816": {
+    "experience": "3-5年",
+    "locations": [
+      "佛山"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=232705366742272396": {
+    "experience": "1-3年",
+    "locations": [
+      "佛山"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=232814169756272786": {
+    "experience": "应届生",
+    "locations": [
+      "南京"
+    ]
+  },
+  "https://www.iguopin.com/job/detail?id=232994106857490828": {
+    "experience": "应届生",
+    "locations": [
+      "连云港"
+    ]
+  }
+}
