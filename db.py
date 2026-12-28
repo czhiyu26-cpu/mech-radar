@@ -8,7 +8,7 @@ import sqlite3
 from pathlib import Path
 
 import analyzer
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mech_radar.db")
@@ -302,21 +302,18 @@ def query_jobs(filters: Dict[str, Any]) -> Dict[str, Any]:
         if (filters.get("direct") != "1" or not j.get("directory_only"))
         and (filters.get("active") != "1" or not j.get("deadline_at") or j["deadline_at"] >= today_str)
     ]
-    target_pool = [
-        j for j in stat_pool
-        if j["app_status"] != "archived"
-        and any(analyzer.normalize_location(c)[0] in ("武汉", "广东", "江苏") for c in j["locations"])
-    ]
+    # 全国池：total 为全国在招，武汉/广东/江苏为理想区域分项
+    nationwide_pool = [j for j in stat_pool if j["app_status"] != "archived"]
     computed_stats = {
-        "total": len(target_pool),
-        "wuhan": sum(1 for j in target_pool if any(analyzer.normalize_location(c)[0] == "武汉" for c in j["locations"])),
-        "guangdong": sum(1 for j in target_pool if any(analyzer.normalize_location(c)[0] == "广东" for c in j["locations"])),
-        "jiangsu": sum(1 for j in target_pool if any(analyzer.normalize_location(c)[0] == "江苏" for c in j["locations"])),
-        "soe": sum(1 for j in target_pool if j["company_type"] == "央国企"),
-        "mnc": sum(1 for j in target_pool if j["company_type"] == "外企"),
-        "priv": sum(1 for j in target_pool if j["company_type"] == "私企"),
-        "double_weekend": sum(1 for j in target_pool if j["wlb_status"] == "confirmed_double"),
-        "new_today": sum(1 for j in target_pool if j["is_new"]),
+        "total": len(nationwide_pool),
+        "wuhan": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "武汉" for c in j["locations"])),
+        "guangdong": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "广东" for c in j["locations"])),
+        "jiangsu": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "江苏" for c in j["locations"])),
+        "soe": sum(1 for j in nationwide_pool if j["company_type"] == "央国企"),
+        "mnc": sum(1 for j in nationwide_pool if j["company_type"] == "外企"),
+        "priv": sum(1 for j in nationwide_pool if j["company_type"] == "私企"),
+        "double_weekend": sum(1 for j in nationwide_pool if j["wlb_status"] == "confirmed_double"),
+        "new_today": sum(1 for j in nationwide_pool if j["is_new"]),
         "saved": sum(1 for j in all_jobs if j["app_status"] == "saved"),
         "applied": sum(1 for j in all_jobs if j["app_status"] == "applied"),
         "interviewing": sum(1 for j in all_jobs if j["app_status"] in ("assessment", "interview")),
@@ -336,9 +333,11 @@ def query_jobs(filters: Dict[str, Any]) -> Dict[str, Any]:
         jobs = [j for j in jobs if j["company_type"] == company_type]
     if filters.get("direct") == "1":
         jobs = [j for j in jobs if not j.get("directory_only")]
-    regions = {region} if region and region not in ("全部", "target") else set()
+    regions = {region} if region and region not in ("全部", "target", "全国") else set()
     if not regions and (region == "target" or filters.get("only_target_regions") == "1"):
         regions = {"武汉", "广东", "江苏"}
+    if "湖北" in regions:
+        regions.add("武汉")  # 武汉是城市级理想区域，归属湖北
     cities = set()
     visible = []
     for j in jobs:
@@ -377,6 +376,13 @@ def query_jobs(filters: Dict[str, Any]) -> Dict[str, Any]:
         jobs = [j for j in jobs if j["wlb_status"] != "risk"]
     if filters.get("only_double") == "1":
         jobs = [j for j in jobs if j["wlb_status"] == "confirmed_double"]
+    posted_within = filters.get("posted_within")
+    if posted_within and str(posted_within).isdigit():
+        cutoff = (datetime.now().date() - timedelta(days=int(posted_within))).isoformat()
+        jobs = [j for j in jobs if j["published_at"] and j["published_at"][:10] >= cutoff]
+    source = filters.get("source")
+    if source:
+        jobs = [j for j in jobs if j["source"] == source or source in (j["source_label"] or "")]
     jobs.sort(key=lambda j: j["published_at"], reverse=True)
     sort_by = filters.get("sort", "match")
     if sort_by == "salary":

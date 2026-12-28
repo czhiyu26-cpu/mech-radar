@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MechRadar · 机械硕士求职雷达</title>
+  <title>MechRadar · 全国机械招聘雷达</title>
   <meta name="theme-color" content="#1D4ED8" />
-  <link rel="stylesheet" href="./static/styles.css?v=5" />
+  <link rel="stylesheet" href="./static/styles.css?v=6" />
 </head>
 <body>
   <!-- Top Navigation Header -->
@@ -22,7 +22,7 @@
             </svg>
           </span>
           <span class="brand-name">MechRadar</span>
-          <span class="brand-sub">机械硕士 · 车间调度求职雷达</span>
+          <span class="brand-sub">全国机械招聘 · 理想条件优先排序</span>
         </a>
 
         <nav class="view-tabs" aria-label="主导航">
@@ -60,8 +60,8 @@
   <!-- Slim Live KPI Pulse Strip -->
   <section class="kpi-strip" aria-label="在库概况">
     <div class="shell kpi-inner">
-      <button class="kpi-pill" data-kpi-region="target" title="查看武汉/广东/江苏全部在招">
-        <span class="kpi-label">目标库</span>
+      <button class="kpi-pill" data-kpi-region="" title="查看全国全部在招">
+        <span class="kpi-label">全国在招</span>
         <span class="kpi-val num" id="statTotal">0</span>
       </button>
       <span class="kpi-sep"></span>
@@ -124,11 +124,40 @@
             <label class="region-select-wrap">
               <i data-icon="pin"></i>
               <select id="region" aria-label="工作地区">
-                <option value="target" selected>目标三地（汉/粤/苏）</option>
+                <option value="" selected>全国</option>
+                <option value="target">★ 理想三地（汉/粤/苏）</option>
                 <option value="武汉">武汉</option>
                 <option value="广东">广东</option>
                 <option value="江苏">江苏</option>
-                <option value="">全部地区（含其他）</option>
+                <option value="北京">北京</option>
+                <option value="上海">上海</option>
+                <option value="浙江">浙江</option>
+                <option value="湖北">湖北</option>
+                <option value="湖南">湖南</option>
+                <option value="四川">四川</option>
+                <option value="重庆">重庆</option>
+                <option value="山东">山东</option>
+                <option value="河南">河南</option>
+                <option value="安徽">安徽</option>
+                <option value="福建">福建</option>
+                <option value="陕西">陕西</option>
+                <option value="天津">天津</option>
+                <option value="河北">河北</option>
+                <option value="辽宁">辽宁</option>
+                <option value="江西">江西</option>
+                <option value="广西">广西</option>
+                <option value="云南">云南</option>
+                <option value="贵州">贵州</option>
+                <option value="吉林">吉林</option>
+                <option value="黑龙江">黑龙江</option>
+                <option value="山西">山西</option>
+                <option value="内蒙古">内蒙古</option>
+                <option value="新疆">新疆</option>
+                <option value="甘肃">甘肃</option>
+                <option value="海南">海南</option>
+                <option value="宁夏">宁夏</option>
+                <option value="青海">青海</option>
+                <option value="西藏">西藏</option>
               </select>
             </label>
             <span class="bar-divider"></span>
@@ -161,6 +190,7 @@
             <button type="button" class="chip" data-track="机械综合">机械综合</button>
           </div>
 
+          <button type="button" class="btn btn-accent-soft btn-sm" id="btnIdealPreset" title="一键套用理想要求：武汉/广东/江苏 + 月薪10K起或面议，综合匹配排序（双休靠排序优先，不硬过滤）">★ 我的理想</button>
           <button type="button" class="reset-link" id="clearAll">
             <i data-icon="reset"></i><span>重置筛选</span>
           </button>
@@ -183,6 +213,19 @@
               <option value="15">15K 起</option>
               <option value="20">20K 起</option>
               <option value="talk">仅看面议</option>
+            </select>
+            <select id="posted_within" aria-label="发布时间">
+              <option value="">发布时间不限</option>
+              <option value="3">近 3 天</option>
+              <option value="7">近 7 天</option>
+              <option value="30">近 30 天</option>
+            </select>
+            <select id="source" aria-label="数据来源">
+              <option value="">全部来源</option>
+              <option value="iguopin">国聘网</option>
+              <option value="smartrecruiters">外企官网</option>
+              <option value="beisen">企业官网</option>
+              <option value="manual">手动录入</option>
             </select>
             <select id="education" aria-label="学历要求">
               <option value="">学历不限</option>
@@ -342,7 +385,7 @@
           </div>
           <div class="form-group">
             <label for="mCity">工作城市</label>
-            <input type="text" id="mCity" placeholder="武汉 / 深圳 / 苏州 / 南京..." />
+            <input type="text" id="mCity" placeholder="武汉 / 深圳 / 苏州 / 成都 / 西安..." />
           </div>
           <div class="form-group">
             <label for="mSalary">薪资范围</label>
@@ -402,6 +445,6 @@
   <!-- Toast -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="./static/app.js?v=5"></script>
+  <script src="./static/app.js?v=6"></script>
 </body>
 </html>

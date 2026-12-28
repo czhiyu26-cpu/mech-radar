@@ -138,7 +138,7 @@ window.addEventListener("unhandledrejection", (e) => {
   showToast(e.reason?.message === "Failed to fetch" ? "连接失败，请检查本地服务" : (e.reason?.message || "操作失败"));
 });
 
-const SELECT_IDS = ["region", "company_type", "city", "education", "salary"];
+const SELECT_IDS = ["region", "company_type", "city", "education", "salary", "posted_within", "source"];
 const TOGGLE_IDS = ["direct", "only_campus", "only_double", "hide_risk", "active"];
 
 function cleanTitle(j) {
@@ -294,11 +294,44 @@ function normalizeCityToken(city) {
   return s;
 }
 
+const REGION_PATTERNS = [
+  ["武汉", /(武汉|光谷|wuhan)/],
+  ["广东", /(广东|广州|深圳|佛山|东莞|珠海|惠州|中山|江门|肇庆|汕头|湛江|清远|顺德|guangdong|guangzhou|shenzhen|foshan|dongguan|zhuhai|huizhou|zhongshan)/],
+  ["江苏", /(江苏|南京|苏州|无锡|常州|南通|昆山|太仓|张家港|常熟|吴江|江阴|宜兴|扬州|镇江|泰州|徐州|连云港|盐城|淮安|宿迁|jiangsu|nanjing|suzhou|wuxi|changzhou|nantong|kunshan|yangzhou|zhenjiang|xuzhou)/],
+  ["湖北", /(湖北|宜昌|襄阳|荆州|黄冈|十堰|孝感|荆门|鄂州|黄石|咸宁|随州)/],
+  ["北京", /(北京|beijing)/], ["上海", /(上海|shanghai)/],
+  ["天津", /(天津|tianjin)/], ["重庆", /(重庆|chongqing)/],
+  ["浙江", /(浙江|杭州|宁波|温州|嘉兴|绍兴|金华|台州|hangzhou)/],
+  ["安徽", /(安徽|合肥|芜湖|蚌埠|马鞍山)/],
+  ["福建", /(福建|福州|厦门|泉州)/],
+  ["江西", /(江西|南昌|九江|赣州)/],
+  ["山东", /(山东|济南|青岛|烟台|潍坊|威海|淄博|qingdao)/],
+  ["河南", /(河南|郑州|洛阳|新乡)/],
+  ["湖南", /(湖南|长沙|株洲|湘潭)/],
+  ["广西", /(广西|南宁|柳州|桂林)/],
+  ["海南", /(海南|海口|三亚)/],
+  ["四川", /(四川|成都|绵阳|德阳|乐山|chengdu)/],
+  ["贵州", /(贵州|贵阳|遵义)/],
+  ["云南", /(云南|昆明|曲靖)/],
+  ["西藏", /(西藏|拉萨)/],
+  ["陕西", /(陕西|西安|宝鸡|咸阳|xian)/],
+  ["甘肃", /(甘肃|兰州)/],
+  ["青海", /(青海|西宁)/],
+  ["宁夏", /(宁夏|银川)/],
+  ["新疆", /(新疆|乌鲁木齐)/],
+  ["河北", /(河北|石家庄|唐山|保定|廊坊|秦皇岛)/],
+  ["山西", /(山西|太原|大同)/],
+  ["内蒙古", /(内蒙古|呼和浩特|包头|鄂尔多斯)/],
+  ["辽宁", /(辽宁|沈阳|大连|鞍山)/],
+  ["吉林", /(吉林|长春)/],
+  ["黑龙江", /(黑龙江|哈尔滨|大庆|齐齐哈尔)/],
+];
+
 function regionOfCity(city) {
   const s = String(city || "").toLowerCase();
-  if (/(武汉|光谷|wuhan)/.test(s)) return "武汉";
-  if (/(广东|广州|深圳|佛山|东莞|珠海|惠州|中山|江门|肇庆|汕头|湛江|清远|顺德|guangdong|guangzhou|shenzhen|foshan|dongguan|zhuhai|huizhou|zhongshan)/.test(s)) return "广东";
-  if (/(江苏|南京|苏州|无锡|常州|南通|昆山|太仓|张家港|常熟|吴江|江阴|宜兴|扬州|镇江|泰州|徐州|连云港|盐城|淮安|宿迁|jiangsu|nanjing|suzhou|wuxi|changzhou|nantong|kunshan|yangzhou|zhenjiang|xuzhou)/.test(s)) return "江苏";
+  for (const [region, re] of REGION_PATTERNS) {
+    if (re.test(s)) return region;
+  }
   return "其他";
 }
 
@@ -308,7 +341,7 @@ function parsePastedJdClient(rawText) {
   const compM = rawText.match(/([\u4e00-\u9fa5A-Za-z0-9]{2,20}(?:有限公司|集团|研究院|研究所|科技|汽车|重工|电气|医疗|自动化))/);
   const salM = rawText.match(/(\d+(?:\.\d+)?\s*[-–—~至]\s*\d+(?:\.\d+)?\s*(?:[kK千]|[wW万](?:\/年)?)(?:\s*[·*×x]\s*\d{2}薪)?|\d{4,5}\s*[-–—~至]\s*\d{4,5}\s*元?)/);
   let city = "武汉";
-  for (const cand of ["武汉", "广州", "深圳", "佛山", "东莞", "珠海", "惠州", "中山", "南京", "苏州", "无锡", "常州", "南通", "昆山", "镇江", "扬州", "徐州"]) {
+  for (const cand of ["武汉", "广州", "深圳", "佛山", "东莞", "南京", "苏州", "无锡", "常州", "北京", "上海", "杭州", "成都", "重庆", "西安", "长沙", "合肥", "郑州", "济南", "青岛", "天津", "沈阳", "大连", "厦门", "福州", "昆明", "哈尔滨", "长春", "石家庄", "太原", "南昌", "贵阳", "南宁", "兰州", "乌鲁木齐", "呼和浩特", "海口", "宁波", "宜昌", "襄阳"]) {
     if (rawText.includes(cand)) { city = cand; break; }
   }
   const title = (lines[0] || "机械/工艺/结构工程师").replace(/^(岗位|职位|招聘岗位|岗位名称)[:：]\s*/, "").slice(0, 45);
@@ -433,19 +466,16 @@ function queryCloudJobs(params) {
     (!directOn || !j.directory_only)
     && (!activeOn || !j.deadline_at || j.deadline_at >= todayStr)
   ));
-  const targetPool = statPool.filter((j) => (
-    j.app_status !== "archived"
-    && (j.locations || [j.city]).some((c) => ["武汉", "广东", "江苏"].includes(regionOfCity(c)))
-  ));
+  const nationwidePool = statPool.filter((j) => j.app_status !== "archived");
   const stats = {
-    total: targetPool.length,
-    wuhan: targetPool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "武汉")).length,
-    guangdong: targetPool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "广东")).length,
-    jiangsu: targetPool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "江苏")).length,
-    soe: targetPool.filter((j) => j.company_type === "央国企").length,
-    mnc: targetPool.filter((j) => j.company_type === "外企").length,
-    priv: targetPool.filter((j) => j.company_type === "私企").length,
-    double_weekend: targetPool.filter((j) => j.wlb_status === "confirmed_double").length,
+    total: nationwidePool.length,
+    wuhan: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "武汉")).length,
+    guangdong: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "广东")).length,
+    jiangsu: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "江苏")).length,
+    soe: nationwidePool.filter((j) => j.company_type === "央国企").length,
+    mnc: nationwidePool.filter((j) => j.company_type === "外企").length,
+    priv: nationwidePool.filter((j) => j.company_type === "私企").length,
+    double_weekend: nationwidePool.filter((j) => j.wlb_status === "confirmed_double").length,
     saved: allJobs.filter((j) => j.app_status === "saved").length,
     applied: allJobs.filter((j) => j.app_status === "applied").length,
     interviewing: allJobs.filter((j) => ["assessment", "interview"].includes(j.app_status)).length,
@@ -469,6 +499,7 @@ function queryCloudJobs(params) {
   let regions = null;
   if (reg === "target") regions = new Set(["武汉", "广东", "江苏"]);
   else if (reg) regions = new Set([reg]);
+  if (regions && regions.has("湖北")) regions.add("武汉");
 
   const cityFilter = params.get("city");
   const citiesSet = new Set();
@@ -506,6 +537,13 @@ function queryCloudJobs(params) {
   else if (sal === "talk") jobs = jobs.filter((j) => j.salary_text === "面议");
   if (params.get("hide_risk") === "1") jobs = jobs.filter((j) => j.wlb_status !== "risk");
   if (params.get("only_double") === "1") jobs = jobs.filter((j) => j.wlb_status === "confirmed_double");
+  const postedWithin = parseInt(params.get("posted_within") || "", 10);
+  if (postedWithin > 0) {
+    const cutoff = new Date(Date.now() - postedWithin * 86400000).toISOString().slice(0, 10);
+    jobs = jobs.filter((j) => j.published_at && j.published_at.slice(0, 10) >= cutoff);
+  }
+  const sourceFilter = params.get("source");
+  if (sourceFilter) jobs = jobs.filter((j) => j.source === sourceFilter || (j.source_label || "").includes(sourceFilter));
 
   jobs.sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
   const sortBy = params.get("sort") || "match";
@@ -1116,7 +1154,7 @@ function search(text, delay = 0) {
 
 function clearAll() {
   for (const k of SELECT_IDS) $(k).value = "";
-  $("region").value = "target";
+  $("region").value = "";
   $("salary").value = "";
   for (const k of TOGGLE_IDS) $(k).checked = false;
   $("direct").checked = true;
@@ -1126,6 +1164,22 @@ function clearAll() {
   document.querySelectorAll("[data-track]").forEach((b) => b.classList.toggle("active", b.dataset.track === ""));
   document.querySelectorAll("[data-sort]").forEach((b) => b.classList.toggle("active", b.dataset.sort === "match"));
   search("");
+}
+
+function applyIdealPreset() {
+  // 理想要求：目标三地 + 月薪10K起或面议 + 综合匹配排序；双休靠排序优先，不开硬过滤
+  for (const k of SELECT_IDS) $(k).value = "";
+  $("region").value = "target";
+  $("salary").value = "target";
+  for (const k of TOGGLE_IDS) $(k).checked = false;
+  $("direct").checked = true;
+  $("active").checked = true;
+  state.track = "";
+  state.sort = "match";
+  document.querySelectorAll("[data-track]").forEach((b) => b.classList.toggle("active", b.dataset.track === ""));
+  document.querySelectorAll("[data-sort]").forEach((b) => b.classList.toggle("active", b.dataset.sort === "match"));
+  search("");
+  showToast("已套用理想要求：汉/粤/苏 + 10K起或面议，双休优先排序");
 }
 
 function clearEverythingCompletely() {
@@ -1215,6 +1269,7 @@ function bindEvents() {
   $("searchClear").onclick = () => search("");
   $("keywords").onclick = (e) => { if (e.target.matches("button")) search(e.target.textContent); };
   $("clearAll").onclick = clearAll;
+  $("btnIdealPreset").onclick = applyIdealPreset;
   $("btnResetFilters").onclick = clearEverythingCompletely;
 
   for (const k of SELECT_IDS.concat(TOGGLE_IDS)) {

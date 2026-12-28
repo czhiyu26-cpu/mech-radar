@@ -1,10 +1,11 @@
 """Multi-source live recruitment crawler (100% public, unauthenticated official APIs).
 
-Verified live sources covering all 3 target employer categories & 3 target regions:
-1. 国聘网 (gp-api.iguopin.com)         — 央国企、研究院、重点制造企业 (武汉/广东/江苏精准地区码)
-2. 博世集团 (SmartRecruiters API)      — 外企德资标杆 (苏州/无锡/武汉/广州/东莞密集覆盖)
-3. 大陆集团 & 艾利丹尼森 (SmartRecruiters) — 外企制造业 (苏州/昆山/武汉/广东)
-4. 汇川技术 & 迈瑞医疗 (北森公开接口)    — 头部制造/医疗器械高薪双休私企 (深圳/苏州/武汉/南京)
+Nationwide mechanical/manufacturing coverage; the user's ideal regions
+(武汉/广东/江苏) are crawled deeper and ranked first, never used as a filter:
+1. 国聘网 (gp-api.iguopin.com)         — 央国企、研究院、重点制造企业 (全国各省地区码)
+2. 博世集团 (SmartRecruiters API)      — 外企德资标杆 (全国)
+3. 大陆集团 & 艾利丹尼森 (SmartRecruiters) — 外企制造业 (全国)
+4. 汇川技术 & 迈瑞医疗 (北森公开接口)    — 头部制造/医疗器械私企 (全国)
 """
 
 from __future__ import annotations
@@ -62,11 +63,26 @@ def _http_post_json(url: str, payload: Dict[str, Any], timeout: int = 10, extra_
 # ---------------------------------------------------------------------------
 # Source 1: 国聘网 (SOEs / Central SOEs / Research Institutes / Key Mfg)
 # ---------------------------------------------------------------------------
-IGUOPIN_DISTRICTS = [
+# 理想区域：抓得更深（大 page_size + 全关键词）
+IGUOPIN_TARGET_DISTRICTS = [
     ("武汉", ["000000.420000.420100"]),
     ("广东", ["000000.440000"]),
     ("江苏", ["000000.320000"]),
 ]
+
+# 全国其他省份：核心关键词 + 小 page_size 控制总量（省代码 000000.XX0000）
+IGUOPIN_NATIONWIDE_DISTRICTS = [
+    ("北京", "110000"), ("天津", "120000"), ("河北", "130000"), ("山西", "140000"),
+    ("内蒙古", "150000"), ("辽宁", "210000"), ("吉林", "220000"), ("黑龙江", "230000"),
+    ("上海", "310000"), ("浙江", "330000"), ("安徽", "340000"), ("福建", "350000"),
+    ("江西", "360000"), ("山东", "370000"), ("河南", "410000"), ("湖北", "420000"),
+    ("湖南", "430000"), ("广西", "450000"), ("海南", "460000"), ("重庆", "500000"),
+    ("四川", "510000"), ("贵州", "520000"), ("云南", "530000"), ("西藏", "540000"),
+    ("陕西", "610000"), ("甘肃", "620000"), ("青海", "630000"), ("宁夏", "640000"),
+    ("新疆", "650000"),
+]
+
+IGUOPIN_KEYWORDS_NATIONWIDE = ["工艺", "结构", "机械", "智能制造", "工业工程", "设备", "自动化"]
 
 IGUOPIN_KEYWORDS_FAST = ["工艺", "结构", "智能制造", "工业工程", "机械", "设备", "自动化", "质量", "模具", "生产计划", "制造工程", "排程", "MES"]
 IGUOPIN_KEYWORDS_FULL = ["工艺", "结构", "智能制造", "工业工程", "机械", "排程", "生产计划", "制造工程", "MES", "设备", "自动化", "质量", "模具", "测试工程师", "项目工程师", "机器人", "机电"]
@@ -75,13 +91,21 @@ IGUOPIN_KEYWORDS_FULL = ["工艺", "结构", "智能制造", "工业工程", "�
 def crawl_iguopin(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     url = "https://gp-api.iguopin.com/api/jobs/v1/list"
     keywords = IGUOPIN_KEYWORDS_FULL if full_mode else IGUOPIN_KEYWORDS_FAST
-    page_size = 20 if full_mode else 12
-    tasks = [(rname, dcode, kw) for rname, dcode in IGUOPIN_DISTRICTS for kw in keywords]
+    target_page_size = 20 if full_mode else 12
+    nationwide_page_size = 10 if full_mode else 6
+    tasks = [
+        (rname, dcode, kw, target_page_size)
+        for rname, dcode in IGUOPIN_TARGET_DISTRICTS for kw in keywords
+    ] + [
+        (rname, [f"000000.{code}"], kw, nationwide_page_size)
+        for rname, code in IGUOPIN_NATIONWIDE_DISTRICTS
+        for kw in IGUOPIN_KEYWORDS_NATIONWIDE
+    ]
 
     raw_items: List[Dict[str, Any]] = []
     errors: List[str] = []
 
-    def _fetch_one(rname: str, dcode: List[str], kw: str) -> List[Dict[str, Any]]:
+    def _fetch_one(rname: str, dcode: List[str], kw: str, page_size: int) -> List[Dict[str, Any]]:
         res = _http_post_json(
             url,
             {"job_name": kw, "district": dcode, "page": 1, "page_size": page_size},
@@ -93,8 +117,8 @@ def crawl_iguopin(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[s
             it["_hint_region"] = rname
         return items
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        futs = {pool.submit(_fetch_one, r, d, k): (r, k) for r, d, k in tasks}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = {pool.submit(_fetch_one, r, d, k, ps): (r, k) for r, d, k, ps in tasks}
         for fut in as_completed(futs):
             try:
                 raw_items.extend(fut.result())
@@ -208,15 +232,14 @@ def crawl_smartrecruiters_company(
     except Exception as exc:
         return [], {"raw": 0, "kept": 0, "error": str(exc)[:80]}
 
-    # Pre-filter to target regions & relevant engineering/mfg/supply-chain roles
+    # 全国保留，只做相关性过滤；理想区域排前面，详情抓取额度优先给它们
     candidates: List[Dict[str, Any]] = []
     for it in items:
         title = (it.get("name") or "").strip()
         loc_obj = it.get("location") or {}
         loc_str = f"{loc_obj.get('city') or ''} {loc_obj.get('address') or ''} {loc_obj.get('fullLocation') or ''}"
         region, _ = analyzer.normalize_location(f"{loc_str} {title}")
-        if region not in ("武汉", "广东", "江苏"):
-            continue
+        it["_region"] = region
         func_label = ((it.get("function") or {}).get("label") or "").lower()
         # Keep engineering, manufacturing, supply chain, quality, operations, R&D
         if not (
@@ -229,6 +252,7 @@ def crawl_smartrecruiters_company(
             continue
         candidates.append(it)
 
+    candidates.sort(key=lambda it: 0 if it.get("_region") in ("武汉", "广东", "江苏") else 1)
     candidates = candidates[:max_details]
 
     # Fetch detailed JDs in parallel
@@ -343,7 +367,7 @@ def crawl_beisen(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[st
                     if not loc_str:
                         # Use only cities in the posting, never the company headquarters.
                         r_try, c_try = analyzer.normalize_location(title)
-                        loc_str = c_try if r_try in ("武汉", "广东", "江苏") else "未注明"
+                        loc_str = c_try if r_try != "其他" else "未注明"
 
                     post_date = str(row.get("PostDate") or "")[:10]
                     if post_date.startswith("0001"):
@@ -399,7 +423,7 @@ def run_all_crawlers(
     t0 = time.time()
 
     if progress_cb:
-        progress_cb("正在并行抓取：国聘网（央国企）· 博世/大陆（外企）· 汇川/迈瑞（私企龙头）...")
+        progress_cb("正在并行抓取全国岗位：国聘网（央国企）· 博世/大陆（外企）· 汇川/迈瑞（私企龙头）...")
 
     all_records: List[Dict[str, Any]] = []
     source_summary: Dict[str, Any] = {}
@@ -412,24 +436,24 @@ def run_all_crawlers(
                 "BoschGroup",
                 "博世集团 (Bosch)",
                 "博世官网直招",
-                150 if full_mode else 100,
-                32 if full_mode else 20,
+                200 if full_mode else 150,
+                48 if full_mode else 36,
             ): "bosch",
             pool.submit(
                 crawl_smartrecruiters_company,
                 "Continental",
                 "大陆集团 (Continental)",
                 "大陆集团官网",
-                50,
-                12,
+                100,
+                24,
             ): "continental",
             pool.submit(
                 crawl_smartrecruiters_company,
                 "AveryDennison",
                 "艾利丹尼森 (Avery Dennison)",
                 "外企官网直招",
-                50,
-                10,
+                100,
+                20,
             ): "mnc_extra",
             pool.submit(crawl_beisen, full_mode): "beisen",
         }
