@@ -108,6 +108,52 @@ class ListingTests(unittest.TestCase):
             finally:
                 build_site.SNAPSHOT_PATH = orig_snap
 
+    def test_location_cleaning(self):
+        # 省-市取市，省份永不当城市
+        self.assertEqual(analyzer.normalize_location("湖北-武汉"), ("湖北", "武汉"))
+        self.assertEqual(analyzer.normalize_location("湖北"), ("湖北", "未注明"))
+        self.assertEqual(analyzer.normalize_location("江苏省"), ("江苏", "未注明"))
+        # 英文城市名映射中文
+        self.assertEqual(analyzer.normalize_location("Changsha"), ("湖南", "长沙"))
+        self.assertEqual(analyzer.normalize_location("Hefei, Anhui"), ("安徽", "合肥"))
+        self.assertEqual(analyzer.normalize_location("Suzhou, Jiangsu"), ("江苏", "苏州"))
+        self.assertEqual(analyzer.normalize_location("Xi'an"), ("陕西", "西安"))
+        # 英文碎片不进城市
+        for frag in ("Bao", "He", "Su"):
+            self.assertEqual(analyzer.normalize_location(frag), ("其他", "未注明"))
+            self.assertFalse(analyzer.is_real_city(frag))
+        self.assertFalse(analyzer.is_real_city("湖北"))
+        self.assertFalse(analyzer.is_real_city("海外"))
+        self.assertTrue(analyzer.is_real_city("武汉"))
+        # locations 清洗：省份/碎片/海外剔除，只留真实中文城市
+        self.assertEqual(
+            analyzer.clean_locations(["湖北-武汉", "湖南", "Changsha", "Bao", "海外", "苏州市"]),
+            ["武汉", "长沙", "苏州"],
+        )
+        self.assertEqual(analyzer.clean_locations(["湖北", "He"]), [])
+
+    def test_dirty_locations_not_in_city_options(self):
+        dirty = analyzer.enrich_job(dict(source="iguopin", title="工艺工程师", company="测试企业二",
+                                description="工艺", location="湖北", salary_text="10-12K",
+                                education="硕士", recruit_type="校招"))
+        dirty["source_details"] = {"locations": ["湖北", "Bao", "Changsha"]}
+        db.upsert_jobs([dirty])
+        res = db.query_jobs({})
+        for bad in ("湖北", "Bao", "Changsha", "He", "Su", "未注明", "海外"):
+            self.assertNotIn(bad, res["cities"])
+        self.assertIn("长沙", res["cities"])
+        # 只有省份、无具体城市的岗位归该省，城市为未注明且不进城市下拉
+        prov_only = analyzer.enrich_job(dict(source="iguopin", title="结构工程师", company="测试企业三",
+                                description="结构", location="湖北", salary_text="10-12K",
+                                education="硕士", recruit_type="校招"))
+        prov_only["source_details"] = {"locations": ["湖北"]}
+        db.upsert_jobs([prov_only])
+        res_hb = db.query_jobs({"region": "湖北"})
+        hb_job = [j for j in res_hb["jobs"] if j["id"] == prov_only["id"]]
+        self.assertEqual(len(hb_job), 1)
+        self.assertEqual(hb_job[0]["city"], "未注明")
+        self.assertNotIn("湖北", res_hb["cities"])
+
 
 if __name__ == "__main__":
     unittest.main()

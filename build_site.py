@@ -76,7 +76,7 @@ def _seed_db_from_snapshot_if_needed() -> None:
         # Preserve original ID and extra source_details so existing links stay stable
         rec["id"] = j.get("id") or rec["id"]
         details = {
-            "locations": j.get("locations") or [rec["city"]],
+            "locations": analyzer.clean_locations(j.get("locations") or []) or [rec["city"]],
             "experience": j.get("experience") or "",
         }
         if j.get("directory_only"):

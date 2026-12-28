@@ -260,11 +260,21 @@ def _row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
                           else "https://mindray.zhiye.com/")
         d.update(published_at="", recruit_type="未注明", city="未注明", region="其他")
     raw_locs = info.get("locations") or [d["city"]]
-    d["locations"] = list(dict.fromkeys(analyzer.canonical_city(c) for c in raw_locs if c)) or ["未注明"]
+    # 存量脏数据在此清洗：省份名/英文碎片不进 locations，城市只留真实中文城市
+    cleaned = analyzer.clean_locations([d["city"]] + list(raw_locs))
     d["city"] = analyzer.canonical_city(d["city"])
+    if analyzer.is_real_city(d["city"]) and d["city"] not in cleaned:
+        cleaned.insert(0, d["city"])
+    d["locations"] = cleaned or [d["city"]]
     if d["city"] not in d["locations"]:
         d["city"] = d["locations"][0]
-    d["region"] = analyzer.normalize_location(d["city"])[0]
+    # region 以省为单位：优先真实城市所属省，其次原始地点里的省份，最后存量 region
+    region = analyzer.normalize_location(d["city"])[0]
+    if region == "其他":
+        region = analyzer.normalize_location(" ".join(str(c) for c in raw_locs))[0]
+    if region == "其他" and d.get("region") in analyzer.PROVINCES:
+        region = d["region"]
+    d["region"] = region
     d.update(analyzer.review_fields(*(d[key] for key in (
         "title", "company", "source", "description", "education", "company_type", "region",
         "role_track", "salary_min_k", "salary_text", "recruit_type"
@@ -306,9 +316,9 @@ def query_jobs(filters: Dict[str, Any]) -> Dict[str, Any]:
     nationwide_pool = [j for j in stat_pool if j["app_status"] != "archived"]
     computed_stats = {
         "total": len(nationwide_pool),
-        "hubei": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "湖北" for c in j["locations"])),
-        "guangdong": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "广东" for c in j["locations"])),
-        "jiangsu": sum(1 for j in nationwide_pool if any(analyzer.normalize_location(c)[0] == "江苏" for c in j["locations"])),
+        "hubei": sum(1 for j in nationwide_pool if j["region"] == "湖北" or any(analyzer.normalize_location(c)[0] == "湖北" for c in j["locations"])),
+        "guangdong": sum(1 for j in nationwide_pool if j["region"] == "广东" or any(analyzer.normalize_location(c)[0] == "广东" for c in j["locations"])),
+        "jiangsu": sum(1 for j in nationwide_pool if j["region"] == "江苏" or any(analyzer.normalize_location(c)[0] == "江苏" for c in j["locations"])),
         "soe": sum(1 for j in nationwide_pool if j["company_type"] == "央国企"),
         "mnc": sum(1 for j in nationwide_pool if j["company_type"] == "外企"),
         "priv": sum(1 for j in nationwide_pool if j["company_type"] == "私企"),
@@ -341,13 +351,17 @@ def query_jobs(filters: Dict[str, Any]) -> Dict[str, Any]:
     for j in jobs:
         matching = [city for city in j["locations"]
                     if not regions or analyzer.normalize_location(city)[0] in regions]
+        if not matching and regions and j["region"] in regions:
+            matching = list(j["locations"])  # 只有省份、无具体城市的岗位也归该省
         if not matching:
             continue
-        cities.update(matching)
+        cities.update(c for c in matching if analyzer.is_real_city(c))
         if filters.get("city") and filters["city"] not in matching:
             continue
         j["city"] = filters.get("city") or (j["city"] if j["city"] in matching else matching[0])
-        j["region"] = analyzer.normalize_location(j["city"])[0]
+        city_region = analyzer.normalize_location(j["city"])[0]
+        if city_region != "其他":
+            j["region"] = city_region
         visible.append(j)
     cities = sorted(cities)
     jobs = visible

@@ -143,9 +143,43 @@ function cleanTitle(j) {
   return (j.title || "").replace(/\s*[(（]J\d{4,}[)）]$/i, "");
 }
 
+
+// 城市清洗（前端兜底，防旧快照脏数据）：省份名/英文碎片永不进城市列表
+const PROVINCE_SET = new Set(["北京","天津","上海","重庆","河北","山西","内蒙古","辽宁","吉林","黑龙江","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆"]);
+const NON_CITY_SET = new Set(["未注明","未标注","全国","全国各地","海外","国外","南美洲","北美洲","欧洲","亚洲","非洲","大洋洲","远程","异地","其他","新加坡"]);
+const EN_CITY_MAP = { changsha:"长沙", hefei:"合肥", suzhou:"苏州", guangzhou:"广州", shenzhen:"深圳", wuhan:"武汉", nanjing:"南京", chengdu:"成都", xian:"西安", hangzhou:"杭州", zhengzhou:"郑州", jinan:"济南", shenyang:"沈阳", dalian:"大连", xiamen:"厦门", fuzhou:"福州", kunming:"昆明", harbin:"哈尔滨", changchun:"长春", shijiazhuang:"石家庄", taiyuan:"太原", nanchang:"南昌", guiyang:"贵阳", nanning:"南宁", lanzhou:"兰州", urumqi:"乌鲁木齐", hohhot:"呼和浩特", haikou:"海口", ningbo:"宁波", qingdao:"青岛", beijing:"北京", shanghai:"上海", tianjin:"天津", chongqing:"重庆", foshan:"佛山", dongguan:"东莞", zhuhai:"珠海", huizhou:"惠州", zhongshan:"中山", wuxi:"无锡", changzhou:"常州", nantong:"南通", kunshan:"昆山", yangzhou:"扬州", zhenjiang:"镇江", xuzhou:"徐州" };
+function isRealCity(c) {
+  const s = String(c || "").trim();
+  return !!s && !PROVINCE_SET.has(s) && !NON_CITY_SET.has(s) && /^[\u4e00-\u9fa5]{2,8}$/.test(s);
+}
+function cleanCityToken(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const en = EN_CITY_MAP[s.toLowerCase().replace(/[\s'’\-]/g, "")];
+  if (en) return en;
+  const name = s.replace(/(省|市|自治区|自治州|地区|盟)$/, "");
+  return isRealCity(name) ? name : "";
+}
+function cleanLocations(locs, fallbackCity) {
+  const out = [];
+  for (const raw of [...(locs || []), fallbackCity]) {
+    if (!raw) continue;
+    for (const part of String(raw).split(/[,，;/、]+/)) {
+      const whole = cleanCityToken(part);
+      const cands = whole ? [whole] : part.split(/[\-\s]+/).map(cleanCityToken);
+      for (const c of cands) if (c && !out.includes(c)) out.push(c);
+    }
+  }
+  return out;
+}
+
 function formatLocSummary(j) {
-  const locs = j.locations || [j.city];
-  const base = j.region && j.region !== "其他" && j.city !== j.region ? `${j.region}·${j.city}` : j.city;
+  const locs = cleanLocations(j.locations, j.city);
+  const city = isRealCity(j.city) ? j.city : (locs[0] || j.city || "未注明");
+  let base;
+  if (isRealCity(city)) base = j.region && j.region !== "其他" && city !== j.region ? `${j.region}·${city}` : city;
+  else if (city === "海外") base = "海外";
+  else base = j.region && j.region !== "其他" ? j.region : "未注明";
   return locs.length > 1 ? `${base}等${locs.length}地` : base;
 }
 
@@ -286,10 +320,7 @@ async function loadCloudSnapshot(forceReload = false) {
 }
 
 function normalizeCityToken(city) {
-  const s = String(city || "").trim();
-  if (!s) return "未注明";
-  if (s.endsWith("市") && s.length >= 3) return s.slice(0, -1);
-  return s;
+  return cleanCityToken(city) || "未注明";
 }
 
 const REGION_PATTERNS = [
@@ -299,12 +330,12 @@ const REGION_PATTERNS = [
   ["北京", /(北京|beijing)/], ["上海", /(上海|shanghai)/],
   ["天津", /(天津|tianjin)/], ["重庆", /(重庆|chongqing)/],
   ["浙江", /(浙江|杭州|宁波|温州|嘉兴|绍兴|金华|台州|hangzhou)/],
-  ["安徽", /(安徽|合肥|芜湖|蚌埠|马鞍山)/],
+  ["安徽", /(安徽|合肥|芜湖|蚌埠|马鞍山|hefei)/],
   ["福建", /(福建|福州|厦门|泉州)/],
   ["江西", /(江西|南昌|九江|赣州)/],
   ["山东", /(山东|济南|青岛|烟台|潍坊|威海|淄博|qingdao)/],
   ["河南", /(河南|郑州|洛阳|新乡)/],
-  ["湖南", /(湖南|长沙|株洲|湘潭)/],
+  ["湖南", /(湖南|长沙|株洲|湘潭|changsha)/],
   ["广西", /(广西|南宁|柳州|桂林)/],
   ["海南", /(海南|海口|三亚)/],
   ["四川", /(四川|成都|绵阳|德阳|乐山|chengdu)/],
@@ -444,6 +475,10 @@ function getMergedCloudJobs() {
   return [...manual, ...base].map((raw) => {
     const tr = tracking[raw.id];
     const j = { ...raw };
+    const cleanedLocs = cleanLocations(j.locations, j.city);
+    j.city = cleanCityToken(j.city) || cleanedLocs[0] || (j.city === "海外" ? "海外" : "未注明");
+    j.locations = cleanedLocs.length ? cleanedLocs : [j.city];
+    if (isRealCity(j.city)) j.region = regionOfCity(j.city) !== "其他" ? regionOfCity(j.city) : j.region;
     if (tr) {
       if (tr.app_status) j.app_status = tr.app_status;
       if (tr.user_note !== undefined) j.user_note = tr.user_note;
@@ -466,9 +501,9 @@ function queryCloudJobs(params) {
   const nationwidePool = statPool.filter((j) => j.app_status !== "archived");
   const stats = {
     total: nationwidePool.length,
-    hubei: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "湖北")).length,
-    guangdong: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "广东")).length,
-    jiangsu: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "江苏")).length,
+    hubei: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "湖北") || j.region === "湖北").length,
+    guangdong: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "广东") || j.region === "广东").length,
+    jiangsu: nationwidePool.filter((j) => (j.locations || [j.city]).some((c) => regionOfCity(c) === "江苏") || j.region === "江苏").length,
     soe: nationwidePool.filter((j) => j.company_type === "央国企").length,
     mnc: nationwidePool.filter((j) => j.company_type === "外企").length,
     priv: nationwidePool.filter((j) => j.company_type === "私企").length,
@@ -502,13 +537,14 @@ function queryCloudJobs(params) {
   const visible = [];
   for (const orig of jobs) {
     const locs = orig.locations || [orig.city];
-    const matching = locs.filter((c) => !regions || regions.has(regionOfCity(c)));
+    let matching = locs.filter((c) => !regions || regions.has(regionOfCity(c)));
+    if (!matching.length && regions && regions.has(orig.region)) matching = [...locs];
     if (!matching.length) continue;
-    matching.forEach((c) => citiesSet.add(c));
+    matching.forEach((c) => { if (isRealCity(c)) citiesSet.add(c); });
     if (cityFilter && !matching.includes(cityFilter)) continue;
     const j = { ...orig };
     j.city = cityFilter || (matching.includes(j.city) ? j.city : matching[0]);
-    j.region = regionOfCity(j.city);
+    if (regionOfCity(j.city) !== "其他") j.region = regionOfCity(j.city);
     visible.push(j);
   }
   jobs = visible;

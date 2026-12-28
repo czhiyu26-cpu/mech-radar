@@ -178,7 +178,7 @@ def crawl_iguopin(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[s
             }
         )
         enriched["source_details"] = {
-            "locations": list(dict.fromkeys(x.split("-")[0] for x in loc_candidates if x)),
+            "locations": analyzer.clean_locations(loc_candidates) or [enriched["city"]],
             "experience": it.get("experience_cn") or "",
         }
         kept.append(enriched)
@@ -270,7 +270,7 @@ def crawl_smartrecruiters_company(
         pid = str(it["id"])
         title = (it.get("name") or "").strip()
         loc_obj = it.get("location") or {}
-        loc_str = f"{loc_obj.get('city') or ''} {loc_obj.get('address') or ''}".strip()
+        loc_str = f"{loc_obj.get('city') or ''} {loc_obj.get('fullLocation') or ''}".strip()
         desc, posting_url = details_map.get(pid, ("", f"https://jobs.smartrecruiters.com/{company_id}/{pid}"))
         if not desc:
             func_label = (it.get("function") or {}).get("label") or ""
@@ -400,7 +400,7 @@ def crawl_beisen(full_mode: bool = False) -> Tuple[List[Dict[str, Any]], Dict[st
                         }
                     )
                     if locs:
-                        enriched["source_details"] = {"locations": locs}
+                        enriched["source_details"] = {"locations": analyzer.clean_locations(locs) or [enriched["city"]]}
                     kept.append(enriched)
             except Exception as exc:
                 errors.append(str(exc)[:80])
