@@ -138,7 +138,7 @@ window.addEventListener("unhandledrejection", (e) => {
   showToast(e.reason?.message === "Failed to fetch" ? "连接失败，请检查本地服务" : (e.reason?.message || "操作失败"));
 });
 
-const SELECT_IDS = ["region", "company_type", "education", "salary", "posted_within", "source"];
+const SELECT_IDS = ["region", "company_type", "city", "education", "salary", "posted_within", "source"];
 const TOGGLE_IDS = ["direct", "only_campus", "only_double", "hide_risk", "active"];
 
 function cleanTitle(j) {
@@ -499,6 +499,7 @@ function queryCloudJobs(params) {
   if (reg === "target") regions = new Set(["湖北", "广东", "江苏"]);
   else if (reg) regions = new Set([reg]);
 
+  const cityFilter = params.get("city");
   const citiesSet = new Set();
   const visible = [];
   for (const orig of jobs) {
@@ -506,8 +507,9 @@ function queryCloudJobs(params) {
     const matching = locs.filter((c) => !regions || regions.has(regionOfCity(c)));
     if (!matching.length) continue;
     matching.forEach((c) => citiesSet.add(c));
+    if (cityFilter && !matching.includes(cityFilter)) continue;
     const j = { ...orig };
-    j.city = matching.includes(j.city) ? j.city : matching[0];
+    j.city = cityFilter || (matching.includes(j.city) ? j.city : matching[0]);
     j.region = regionOfCity(j.city);
     visible.push(j);
   }
@@ -615,6 +617,16 @@ async function fetchJobs() {
   state.lastRun = data.last_run || null;
   state.crawlHistory = data.crawl_history || [];
 
+  // 二级城市筛选：选项随所选省份动态刷新（全国=全部城市，理想三省=鄂粤苏城市，单省=该省城市）
+  const regionVal = $("region").value;
+  const cityAllLabel = !regionVal ? "全部城市" : regionVal === "target" ? "三省全部城市" : `全省（${regionVal}）`;
+  const cityOptions = Array.from(new Set(data.cities || [])).sort((a, b) => a.localeCompare(b, "zh-CN"));
+  const prevCity = params.get("city") || "";
+  $("city").replaceChildren(
+    new Option(cityAllLabel, ""),
+    ...cityOptions.map((c) => new Option(c, c)),
+  );
+  $("city").value = cityOptions.includes(prevCity) ? prevCity : "";
   document.querySelectorAll(".select-cluster select").forEach((s) => s.classList.toggle("chosen", !!s.value));
 
   if (!state.jobs.some((j) => j.id === state.selectedId)) {
@@ -1265,7 +1277,7 @@ function bindEvents() {
   $("btnResetFilters").onclick = clearEverythingCompletely;
 
   for (const k of SELECT_IDS.concat(TOGGLE_IDS)) {
-    $(k).onchange = () => { fetchJobs(); };
+    $(k).onchange = () => { if (k === "region") $("city").value = ""; fetchJobs(); };
   }
 
   document.querySelectorAll("[data-track]").forEach((b) => {
@@ -1303,6 +1315,7 @@ function bindEvents() {
     b.onclick = () => {
       switchView("radar");
       $("region").value = b.dataset.kpiRegion;
+      $("city").value = "";
       fetchJobs();
     };
   });
