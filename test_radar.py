@@ -125,6 +125,9 @@ class ListingTests(unittest.TestCase):
         self.assertFalse(analyzer.is_real_city("湖北"))
         self.assertFalse(analyzer.is_real_city("海外"))
         self.assertTrue(analyzer.is_real_city("武汉"))
+        self.assertTrue(analyzer.is_real_city("北京"))
+        self.assertFalse(analyzer.is_real_city("东城区"))
+        self.assertEqual(analyzer.clean_locations(["北京-东城区", "广东-韶关-仁化县"]), ["北京", "韶关"])
         # locations 清洗：省份/碎片/海外剔除，只留真实中文城市
         self.assertEqual(
             analyzer.clean_locations(["湖北-武汉", "湖南", "Changsha", "Bao", "海外", "苏州市"]),

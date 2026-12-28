@@ -150,7 +150,8 @@ const NON_CITY_SET = new Set(["未注明","未标注","全国","全国各地","�
 const EN_CITY_MAP = { changsha:"长沙", hefei:"合肥", suzhou:"苏州", guangzhou:"广州", shenzhen:"深圳", wuhan:"武汉", nanjing:"南京", chengdu:"成都", xian:"西安", hangzhou:"杭州", zhengzhou:"郑州", jinan:"济南", shenyang:"沈阳", dalian:"大连", xiamen:"厦门", fuzhou:"福州", kunming:"昆明", harbin:"哈尔滨", changchun:"长春", shijiazhuang:"石家庄", taiyuan:"太原", nanchang:"南昌", guiyang:"贵阳", nanning:"南宁", lanzhou:"兰州", urumqi:"乌鲁木齐", hohhot:"呼和浩特", haikou:"海口", ningbo:"宁波", qingdao:"青岛", beijing:"北京", shanghai:"上海", tianjin:"天津", chongqing:"重庆", foshan:"佛山", dongguan:"东莞", zhuhai:"珠海", huizhou:"惠州", zhongshan:"中山", wuxi:"无锡", changzhou:"常州", nantong:"南通", kunshan:"昆山", yangzhou:"扬州", zhenjiang:"镇江", xuzhou:"徐州" };
 function isRealCity(c) {
   const s = String(c || "").trim();
-  return !!s && !PROVINCE_SET.has(s) && !NON_CITY_SET.has(s) && /^[\u4e00-\u9fa5]{2,8}$/.test(s);
+  if (["北京","天津","上海","重庆"].includes(s)) return true;
+  return !!s && !PROVINCE_SET.has(s) && !NON_CITY_SET.has(s) && !/(区|县)$/.test(s) && /^[\u4e00-\u9fa5]{2,8}$/.test(s);
 }
 function cleanCityToken(raw) {
   const s = String(raw || "").trim();

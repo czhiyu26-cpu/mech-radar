@@ -221,7 +221,7 @@ CITY_MAP: Dict[str, Tuple[str, str]] = {
     "丽江": ("云南", "丽江"), "普洱": ("云南", "普洱"), "临沧": ("云南", "临沧"),
     "红河": ("云南", "红河"), "楚雄": ("云南", "楚雄"), "大理": ("云南", "大理"),
     "怒江": ("云南", "怒江"), "迪庆": ("云南", "迪庆"), "西双版纳": ("云南", "西双版纳"),
-    "阿里": ("西藏", "阿里"), "日喀则": ("西藏", "日喀则"), "林芝": ("西藏", "林芝"),
+    "凯里": ("贵州", "凯里"), "慈溪": ("浙江", "慈溪"), "阿里": ("西藏", "阿里"), "日喀则": ("西藏", "日喀则"), "林芝": ("西藏", "林芝"),
     "昌都": ("西藏", "昌都"), "山南": ("西藏", "山南"), "那曲": ("西藏", "那曲"),
     "榆林": ("陕西", "榆林"), "延安": ("陕西", "延安"), "汉中": ("陕西", "汉中"),
     "渭南": ("陕西", "渭南"), "安康": ("陕西", "安康"), "商洛": ("陕西", "商洛"),
@@ -335,10 +335,19 @@ NON_CITY = {
 _OVERSEAS_RE = re.compile(r"海外|国外|南美洲|北美洲|欧洲|非洲|大洋洲|新加坡|overseas|abroad", re.I)
 
 
+MUNICIPALITIES = {"北京", "天津", "上海", "重庆"}
+
+
 def is_real_city(city: str) -> bool:
-    """城市下拉只收真实中文城市名：纯汉字、非省份、非占位词。"""
+    """城市下拉只收真实中文城市名：纯汉字、非省份（直辖市除外）、非区县、非占位词。"""
     s = (city or "").strip()
-    return bool(s) and s not in PROVINCES and s not in NON_CITY and bool(re.fullmatch(r"[\u4e00-\u9fa5]{2,8}", s))
+    if s in MUNICIPALITIES:
+        return True
+    return (
+        bool(s) and s not in PROVINCES and s not in NON_CITY
+        and not s.endswith(("区", "县"))
+        and bool(re.fullmatch(r"[\u4e00-\u9fa5]{2,8}", s))
+    )
 
 
 def _key_matches(key: str, low: str, squashed: str) -> bool:
