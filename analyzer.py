@@ -515,7 +515,7 @@ def compute_match_detail(
     reasons: List[Dict[str, str]] = []
 
     if education.startswith("博士"):
-        return 15, ["要求博士"], [{"kind": "warn", "text": "岗位硬性要求博士学历"}]
+        return 15, ["学历：博士"], [{"kind": "neutral", "text": "学历：博士"}]
 
     # 1. Location fit (理想三省 湖北/广东/江苏)
     if region in ("湖北", "广东", "江苏"):
@@ -579,7 +579,7 @@ def compute_match_detail(
         score -= 6
         reasons.append({"kind": "warn", "text": "JD 出现单休 / 大小周 / 倒班等，保留但优先级低于双休"})
     else:
-        reasons.append({"kind": "neutral", "text": "休制未明写，可点击“查双休评价”核实"})
+        reasons.append({"kind": "neutral", "text": "休制：JD未提及"})
 
     # 6. Master's degree preference
     edu_text = f"{education} {text}".lower()

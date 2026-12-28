@@ -33,7 +33,7 @@ const STATUS_LABELS = {
 
 const WLB_LABELS = {
   confirmed_double: { text: "● 明确双休", cls: "badge-wlb-confirmed", key: "double" },
-  unknown: { text: "? 休制未明·待核实", cls: "badge-wlb-unknown", key: "unknown" },
+  unknown: { text: "休制：JD未提及", cls: "plain-note", key: "unknown" },
   risk: { text: "■ 工作安排预警", cls: "badge-wlb-risk", key: "risk" },
 };
 
@@ -58,11 +58,9 @@ function salaryClass(j) {
   return "negotiable";
 }
 
-function educationBadgeClass(edu) {
-  if (!edu) return "badge-neutral";
-  if (edu.startsWith("博士")) return "badge-edu-phd";
-  if (edu.startsWith("硕士")) return "badge-edu-master";
-  return "badge-neutral";
+// 学历用普通灰色文字写清楚，不做彩色/预警式徽章
+function educationNote(edu) {
+  return edu && edu !== "未注明" ? `学历：${edu}` : "";
 }
 
 const TRACK_SHORT = {
@@ -746,8 +744,8 @@ function renderCard(j) {
         <span class="company-name">${esc(j.company)}</span>
         <span class="badge ${companyBadgeClass(j.company_type)}">${esc(companyLabel)}</span>
         <span class="city-label">${esc(formatLocSummary(j))}</span>
-        <span class="badge ${wlb.cls}">${j.directory_only ? "旧链接待核实" : wlb.text}</span>
-        ${j.education && j.education !== "未注明" ? `<span class="badge ${educationBadgeClass(j.education)}">${esc(j.education)}</span>` : ""}
+        ${wlb.key === "unknown" || j.directory_only ? `<span class="plain-note">${j.directory_only ? "旧链接待核实" : wlb.text}</span>` : `<span class="badge ${wlb.cls}">${wlb.text}</span>`}
+        ${educationNote(j.education) ? `<span class="plain-note">${esc(educationNote(j.education))}</span>` : ""}
       </div>
 
       <div class="card-row-3">
@@ -789,7 +787,6 @@ function buildDetailMarkup(j, isDrawer) {
   const reasons = j.match_reasons || [];
   const flags = [...(j.risk_tags || [])];
   if (j.directory_only) flags.push("旧职位链接失效，请前往官方招聘页按职位名检索");
-  if ((j.education || "").startsWith("博士")) flags.unshift("该职位要求博士学历");
   if (dl?.expired) flags.unshift("已超过网申截止日期");
 
   return `
@@ -798,7 +795,7 @@ function buildDetailMarkup(j, isDrawer) {
         <div>
           <div class="detail-badges">
             <span class="badge ${companyBadgeClass(j.company_type)}">${esc(j.company_type)}</span>
-            <span class="badge ${wlb.cls}">${wlb.text}</span>
+            ${wlb.key === "unknown" ? `<span class="plain-note">${wlb.text}</span>` : `<span class="badge ${wlb.cls}">${wlb.text}</span>`}
             <span class="badge badge-tag num">${j.match_score}% 契合</span>
             <span class="badge badge-neutral">${esc(j.role_track)}</span>
           </div>
@@ -1070,7 +1067,7 @@ function renderSourcesView() {
         <div class="history-row num">
           <span>${esc(r.finished_at)}</span>
           <span>扫描 ${r.total_fetched} 条 · <strong>新增 ${r.new_count}</strong> · 更新 ${r.updated_count}</span>
-          <span class="badge ${r.status === "ok" ? "badge-wlb-confirmed" : "badge-wlb-unknown"}">${esc(r.status)}</span>
+          <span class="badge ${r.status === "ok" ? "badge-wlb-confirmed" : "badge-neutral"}">${esc(r.status)}</span>
         </div>
       `).join("")
     : '<div style="font-size:12px;color:#94A3B8;">暂无同步记录</div>';
